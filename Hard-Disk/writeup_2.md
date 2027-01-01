@@ -347,12 +347,46 @@ Testing password: '1CfRrATMerPUFAYJDypCtv23S0zBI7' (len=30) ...
 
 ---
 
-### 5. Kết luận
+### 5. Tìm chuỗi gốc của giá trị băm SHA-256 bên trong flag
+
+Phần nội dung bên trong dấu ngoặc nhọn là chuỗi 64 ký tự hex (`735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636`), tương ứng với định dạng hàm băm **SHA-256**. Đối chiếu bằng từ điển (`hashcat` mode `1400` với `rockyou.txt` trên WSL, hoặc công cụ tra cứu trực tuyến):
+
+```bash
+echo "735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636" > ~/sha256_2.txt
+hashcat -m 1400 -a 0 ~/sha256_2.txt ~/rockyou.txt --force
+```
+
+**Kết quả thực tế (`0 secs`, `6144/14344384`):**
+
+```text
+735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636:goodluck
+```
+
+Kiểm chứng lại bằng Python:
+
+```powershell
+python -c "import hashlib; h = hashlib.sha256(b'goodluck').hexdigest(); print(h, h == '735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636')"
+```
+
+Output thực tế:
+
+```text
+735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636 True
+```
+
+Như vậy flag cuối cùng sau khi khôi phục chuỗi gốc là **`inseclab{goodluck}`**.
+
+> **[CHỤP ẢNH #2-6]:** Chụp cửa sổ WSL hiển thị kết quả `hashcat -m 1400` ra `735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636:goodluck` (và/hoặc lệnh Python kiểm chứng `hashlib.sha256(b'goodluck').hexdigest()`).
+
+---
+
+### 6. Kết luận
 
 - **Ảnh đĩa:** `Hard-Disk/image.001` là phân vùng **Logical FAT16** nguyên vẹn (MD5 và SHA-1 khớp `image.001.txt`).
 - **Tệp đã khôi phục:** `masterkey.png` tại cluster `4` (offset `0x47000`, `108,388` byte), chứa ảnh chụp Notepad với mật khẩu chính `1CfRrATMerPUFAYJDypCtv23S0zBI7`.
-- **Cơ sở dữ liệu:** `task3.kdbx` (KDBX `4.0`, AES-256-CBC, AES-KDF `600,000` vòng, nén GZip, bảo vệ trường nhạy cảm bằng ChaCha20) đã được xác minh toàn vẹn HMAC và giải mã thành công.
-- **Flag (Phần 2):** **`inseclab{735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636}`**
+- **Cơ sở dữ liệu:** `task3.kdbx` (KDBX `4.0`, AES-256-CBC, AES-KDF `600,000` vòng, nén GZip, bảo vệ trường nhạy cảm bằng ChaCha20) đã được xác minh toàn vẹn HMAC và giải mã thành công, thu được dạng băm `inseclab{735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636}`.
+- **Khôi phục SHA-256:** `SHA-256("goodluck") = 735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636`.
+- **Flag cuối cùng (Phần 2):** **`inseclab{goodluck}`**
 
 ---
 
@@ -362,4 +396,5 @@ Testing password: '1CfRrATMerPUFAYJDypCtv23S0zBI7' (len=30) ...
 - [ ] **`#2-2`**: Tệp đã xóa `masterkey.png` (cluster `4`, offset `0x47000`, `108,388` byte) trong FTK Imager/Autopsy và output Python xác nhận PNG hợp lệ (`IEND` ở `108380`).
 - [ ] **`#2-3`**: Nội dung ảnh `masterkey.png` hiển thị dòng `Keepass Master Key: 1CfRrATMerPUFAYJDypCtv23S0zBI7`.
 - [ ] **`#2-4`**: Output script Python giải mã `task3.kdbx` (`HEADER HMAC VERIFIED!`, `Block 0/1 HMAC OK`, entry `FLAG` đã giải mã).
-- [ ] **`#2-5`**: *(Tùy chọn)* Giao diện KeePass/KeePassXC mở `task3.kdbx` hiển thị rõ mục `FLAG` và chuỗi flag.
+- [ ] **`#2-5`**: *(Tùy chọn)* Giao diện KeePass/KeePassXC mở `task3.kdbx` hiển thị rõ mục `FLAG` và chuỗi flag dạng băm.
+- [ ] **`#2-6`**: Kết quả đối chiếu SHA-256 (`735701f2...683636` → `goodluck`) và flag cuối **`inseclab{goodluck}`**.
