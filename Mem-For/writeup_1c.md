@@ -61,26 +61,10 @@ Chạy `windows.info` để xác định thông tin bản chụp RAM:
 ```powershell
 vol3 -f .\DESKTOP-EU7F662-20240323-042734.dmp windows.info
 ```
-<img width="1225" height="542" alt="image" src="https://github.com/user-attachments/assets/fdcbfe29-ae75-4768-b9f5-62f56b5c6184" />
 
 Kết quả chính (đã kiểm chứng với `--offline` và symbol cache cục bộ):
 
-```text
-Volatility 3 Framework 2.28.2
-
-Variable                        Value
-Kernel Base                     0xf80573205000
-DTB                             0x1aa000
-Symbols                         file:///C:/Python314/Lib/site-packages/volatility3/symbols/windows/ntkrnlmp.pdb/CA8E2F01B822EDE6357898BFBF862997-1.json.xz
-Is64Bit                         True
-Major/Minor                     15.19041
-MachineType                     34404
-KeNumberProcessors              4
-SystemTime                      2024-03-23 04:27:39+00:00
-NtSystemRoot                    C:\Windows
-NtMajorVersion                  10
-NtMinorVersion                  0
-```
+<img width="1225" height="542" alt="image" src="https://github.com/user-attachments/assets/fdcbfe29-ae75-4768-b9f5-62f56b5c6184" />
 
 Tiếp theo liệt kê cây tiến trình (kèm `Cmd` và `Path`) để kiểm tra Hint *"chú ý đến các tiến trình đang chạy trong hệ thống"*:
 
@@ -120,19 +104,11 @@ Quét danh sách `FILE_OBJECT` trong RAM và lưu ra `filescan_1c.txt` (`5,963` 
 vol3 -f .\DESKTOP-EU7F662-20240323-042734.dmp windows.filescan > .\filescan_1c.txt
 Select-String -Path .\filescan_1c.txt -Pattern "hitori1403\\Desktop"
 ```
-<img width="1114" height="293" alt="image" src="https://github.com/user-attachments/assets/fdf1ebcf-8f39-41a7-9d1b-4356ffb2046b" />
 
 Các file quan trọng trên Desktop của user `hitori1403`:
 
-```text
-0xe60737d9aa80	\Users\hitori1403\Desktop\flag.txt
-0xe60737d9e5e0	\Users\hitori1403\Desktop\DumpIt.exe
-0xe60737da1970	\Users\hitori1403\Desktop\DumpIt.exe
-0xe60737da1c90	\Users\hitori1403\Desktop\bocchi.exe
-0xe60737dacb90	\Users\hitori1403\Desktop\DESKTOP-EU7F662-20240323-042734.dmp
-0xe60738c9f0f0	\Users\hitori1403\Desktop\desktop.ini
-0xe6073c0613a0	\Users\hitori1403\Desktop\bocchi.exe
-```
+<img width="1114" height="293" alt="image" src="https://github.com/user-attachments/assets/fdf1ebcf-8f39-41a7-9d1b-4356ffb2046b" />
+
 
 Tiến hành dump ảnh bộ nhớ của tiến trình `bocchi.exe` (PID `5772`) và tệp `flag.txt` (`0xe60737d9aa80`) vào thư mục `out_1c`:
 
@@ -149,12 +125,9 @@ vol3 -f .\DESKTOP-EU7F662-20240323-042734.dmp -o .\out_1c windows.dumpfiles --vi
 
 Kiểm tra nhanh nội dung `flag.txt.dat`: có đúng **`38` bytes đầu khác `0x00`** (index `0..37`):
 
-```text
-90b26a9d301255f2eb24c1ebea23c41431a6e01027a3fb72024778177c0e649035aa8b9ebd03
-```
+<img width="1324" height="276" alt="image" src="https://github.com/user-attachments/assets/600e5ed0-879e-4472-8341-17857ec503f6" />
 
 *(Các byte từ offset `38` đến `4095` đều bằng `0x00` do căn trang `DataSectionObject`.)*
-<img width="1324" height="276" alt="image" src="https://github.com/user-attachments/assets/600e5ed0-879e-4472-8341-17857ec503f6" />
 
 
 ---
@@ -377,15 +350,6 @@ if __name__ == "__main__":
 
 #### Kết quả chạy thực tế
 
-```text
-Key (hex)        : 26615b31754d665131797b733e6a5167
-Key (ASCII)      : &a[1uMfQ1y{s>jQg
-Ciphertext len   : 38 bytes
-Ciphertext (hex) : 90b26a9d301255f2eb24c1ebea23c41431a6e01027a3fb72024778177c0e649035aa8b9ebd03
-S-box match      : True (256/256)
-Plaintext (repr) : b'flag{b1_m4t_c0n_l0c_b0cch1_th3_r0ck!}\n'
-Flag             : flag{b1_m4t_c0n_l0c_b0cch1_th3_r0ck!}
-```
 <img width="791" height="145" alt="image" src="https://github.com/user-attachments/assets/7e36d25a-c5e4-4bed-81b8-c02fd895c478" />
 
 Mảng trạng thái `S-box` sau khi chạy PRGA đúng `38` bước trùng khớp **`256/256`** bytes với vùng nhớ `.bss:0x7ff7161980a0` của tiến trình `bocchi.exe` — xác nhận chắc chắn không có bất kỳ biến thể RC4 nào khác, khóa hoàn toàn chính xác, và `flag.txt` chính là tệp 38 bytes cuối cùng được `encrypt_file()` xử lý.
