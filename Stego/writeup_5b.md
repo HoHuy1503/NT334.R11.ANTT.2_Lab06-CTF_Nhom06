@@ -31,38 +31,8 @@ python -c "import hashlib, zipfile; p=r'C:\HK5\NT334\Lab6-CTF\Stego\res.docx'; d
 
 **Kết quả thực tế (exit code `0`):**
 
-```text
-Size: 1369261
-SHA256: 8664b745f5aea0451193ac7ea8162c5bc3d4e036923a8e212ac88bcbc9d89e5a
-[Content_Types].xml | size=2113 | comp=430 | type=8
-_rels/ | size=0 | comp=0 | type=0
-_rels/.rels | size=590 | comp=233 | type=8
-word/ | size=0 | comp=0 | type=0
-word/endnotes.xml | size=3050 | comp=687 | type=8
-word/flag.xml | size=85 | comp=84 | type=8
-word/_rels/ | size=0 | comp=0 | type=0
-word/_rels/settings.xml.rels | size=483 | comp=334 | type=8
-word/_rels/document.xml.rels | size=1856 | comp=358 | type=8
-word/fontTable.xml | size=2307 | comp=591 | type=8
-word/styles.xml | size=37656 | comp=3832 | type=8
-word/document.xml | size=43286 | comp=11392 | type=8
-word/settings.xml | size=4586 | comp=1424 | type=8
-word/header1.xml | size=9769 | comp=3674 | type=8
-word/footnotes.xml | size=3056 | comp=688 | type=8
-word/footer2.xml | size=3101 | comp=763 | type=8
-word/webSettings.xml | size=1069 | comp=358 | type=8
-word/media/ | size=0 | comp=0 | type=0
-word/media/image1.jpeg | size=1314540 | comp=1312337 | type=8
-word/media/image2.png | size=25467 | comp=17461 | type=8
-word/theme/ | size=0 | comp=0 | type=0
-word/theme/theme1.xml | size=8723 | comp=1798 | type=8
-word/vbaProject.bin | size=17920 | comp=6583 | type=8
-word/footer1.xml | size=3960 | comp=946 | type=8
-docProps/ | size=0 | comp=0 | type=0
-docProps/core.xml | size=757 | comp=393 | type=8
-docProps/app.xml | size=1153 | comp=541 | type=8
-EOCD offset: 1369239 end: 1369261 total: 1369261 trailing: 0
-```
+<img width="1919" height="720" alt="image" src="https://github.com/user-attachments/assets/6e4bc0f9-bb5a-45a8-82a9-0c46326dab61" />
+
 
 **Phát hiện bất thường ngay từ danh sách tệp:**
 
@@ -72,7 +42,6 @@ EOCD offset: 1369239 end: 1369261 total: 1369261 trailing: 0
 4. Trong **`word/_rels/document.xml.rels`** (`1,856` byte, SHA-256: `26454e44b620646d6409c68dea58f03ba91dda447a1300626fa48f89b7fcb2cb`), `rId1` liên kết tới `vbaProject.bin`, nhưng `word/flag.xml` không được tham chiếu trong quan hệ tài liệu nên người dùng bình thường khi mở Word sẽ không thấy nội dung này.
 5. Trong **`docProps/core.xml`** (`757` byte, SHA-256: `3ae0d5a67e042b49dcb3f367726bd3e141666bddeb15a5e1fea8f92d8c0f797b`), phần văn bản hiển thị trong `word/document.xml` chỉ là mẫu tài liệu thông thường (`PROPOSAL AND MARKETING PLAN`, `subtitle text here`, `Company Name`, `Street AddressCity, ST ZIP Code`, `PhoneEmail`).
 
-> **[CHỤP ẢNH #5b-1]:** Chụp cửa sổ terminal liệt kê cấu trúc ZIP bên trong `Stego/res.docx`, làm nổi bật hai tệp bất thường `word/flag.xml` (`85` byte) và `word/vbaProject.bin` (`17,920` byte) cùng dòng `trailing: 0`.
 
 ---
 
@@ -80,15 +49,13 @@ EOCD offset: 1369239 end: 1369261 total: 1369261 trailing: 0
 
 Đọc trực tiếp nội dung `word/flag.xml`:
 
-```xml
-<flag>R0dXK21rRXBVbm12RlV4Rm1yNjFkT0JuK2F4ZlNBMytvSEpQeXhEWUpiTT0gLSBhZXMgZWNi</flag>
-```
+<img width="1046" height="311" alt="image" src="https://github.com/user-attachments/assets/72da7795-0319-4789-b03e-2ee3f8abbb5f" />
+
 
 Chuỗi bên trong thẻ `<flag>` dài `72` ký tự, thuộc bảng chữ cái Base64. Giải mã Base64 lớp ngoài:
 
-```text
-GGW+mkEpUnmvFUxFmr61dOBn+axfSA3+oHJPyxDYJbM= - aes ecb
-```
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/4b0fb1ac-1756-4a8c-8891-10e290ada1c0" />
+
 
 Tách phần bản mã và gợi ý thuật toán:
 
@@ -97,53 +64,19 @@ Tách phần bản mã và gợi ý thuật toán:
   `1865be9a41295279af154c459abeb574e067f9ac5f480dfea0724fcb10d825b3`
 - **Thuật toán mã hóa:** **AES-ECB** (theo gợi ý `- aes ecb`).
 
-> **[CHỤP ẢNH #5b-2]:** Chụp nội dung `word/flag.xml` hiển thị chuỗi `<flag>R0dXK21rRXBVbm12RlV4Rm1yNjFkT0JuK2F4ZlNBMytvSEpQeXhEWUpiTT0gLSBhZXMgZWNi</flag>` và kết quả giải mã Base64 ra `GGW+mkEpUnmvFUxFmr61dOBn+axfSA3+oHJPyxDYJbM= - aes ecb`.
-
 ---
 
 ##### Bước 3: Phân tích `word/vbaProject.bin` và trích xuất mã nguồn macro VBA
 
 Tệp `word/vbaProject.bin` có magic bytes `d0 cf 11 e0 a1 b1 1a e1` — định dạng container **OLE/CFBF** (Compound File Binary Format). Khi duyệt cây thư mục OLE thu được các luồng (stream):
 
-```text
-['ThisDocument', '__SRP_2', '__SRP_3', '_VBA_PROJECT', 'dir', '__SRP_0', '__SRP_1', 'PROJECTwm', 'PROJECT']
-```
+<img width="1370" height="82" alt="image" src="https://github.com/user-attachments/assets/0d492581-088c-4231-892a-b416fdf1cdb6" />
+
 
 Mã nguồn VBA nằm ở luồng **`ThisDocument`** và được nén theo thuật toán nén đặc trưng **MS-OVBA** (bắt đầu tại offset `3426` bên trong luồng `ThisDocument`). Sau khi giải nén, thu được nguyên văn đoạn mã macro sau:
 
-```vb
-Attribute VB_Name = "ThisDocument"
-Attribute VB_Base = "1TemplateProject.ThisDocument"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = True
-Attribute VB_Exposed = True
-Attribute VB_TemplateDerived = True
-Attribute VB_Customizable = True
-Function ExtractKey() As String
-    Dim oFSO As Object
-    Dim oFile As Object
-    Dim sContent As String
-    Dim startPos As Integer, endPos As Integer
-    Dim keyContent As String, extractedKey As String
-    Set oFSO = CreateObject("Scripting.FileSystemObject")
-    Set oFile = oFSO.OpenTextFile(ActiveDocument.Path & "\res\word\settings.xml", 1)
-    sContent = oFile.ReadAll
-    oFile.Close
-    startPos = InStr(sContent, "<key>") + 5
-    endPos = InStr(sContent, "</key>")
-    Dim hiddenStr As String
-    Dim key As String
-    Dim positions As Variant
-    Dim i As Integer
-    hiddenStr = Mid(sContent, startPos, endPos - startPos)
-    positions = Array(4, 6, 8, 12, 13, 16, 18, 20, 21, 25, 26, 28, 29, 31, 33, 35)
-    For i = LBound(positions) To UBound(positions)
-        key = key & Mid(hiddenStr, positions(i), 1)
-    Next i
-    ExtractKey = key
-End Function
-```
+<img width="988" height="844" alt="image" src="https://github.com/user-attachments/assets/14b9f2c3-52f9-49f6-be48-70f668a1f1de" />
+
 
 **Phân tích logic của hàm `ExtractKey()`:**
 
@@ -155,7 +88,8 @@ End Function
    ```
 4. Nối lần lượt `16` ký tự tương ứng tại các vị trí trên để tạo thành khóa `key` dài **16 byte** (tức khóa **AES-128**).
 
-> **[CHỤP ẢNH #5b-3]:** Chụp cửa sổ terminal hiển thị mã nguồn VBA đã giải nén từ luồng `ThisDocument` trong `word/vbaProject.bin`, làm rõ đường dẫn `\res\word\settings.xml`, thẻ `<key>...</key>` và mảng `positions = Array(4, 6, 8, 12, 13, 16, 18, 20, 21, 25, 26, 28, 29, 31, 33, 35)`.
+<img width="928" height="258" alt="image" src="https://github.com/user-attachments/assets/141aa957-711e-4281-ad9f-a183a47da90c" />
+
 
 ---
 
@@ -186,7 +120,7 @@ Ghép lại thu được khóa giải mã **AES-128** (16 byte):
 myrealkeyforflag
 ```
 
-> **[CHỤP ẢNH #5b-4]:** Chụp phần cuối tệp `word/settings.xml` (hoặc output terminal tìm XML comment) làm nổi bật đoạn `<!-- <key>Xj3mLy9rTqEeaA2lKk0eyfGzfo4rf5l6a7g</key>  -->`.
+<img width="818" height="285" alt="image" src="https://github.com/user-attachments/assets/ffb8a989-3b54-4979-b1aa-66cbe5a13dec" />
 
 ---
 
@@ -378,21 +312,7 @@ if __name__ == "__main__":
 
 **Kết quả thực thi thực tế (exit code `0`):**
 
-```text
-[+] Hidden string (35 chars): Xj3mLy9rTqEeaA2lKk0eyfGzfo4rf5l6a7g
-[+] Positions (1-indexed): [4, 6, 8, 12, 13, 16, 18, 20, 21, 25, 26, 28, 29, 31, 33, 35]
-[+] Recovered key (16 bytes): myrealkeyforflag
-[+] flag.xml decoded: GGW+mkEpUnmvFUxFmr61dOBn+axfSA3+oHJPyxDYJbM= - aes ecb
-[+] Ciphertext (32 bytes): 1865be9a41295279af154c459abeb574e067f9ac5f480dfea0724fcb10d825b3
-[+] Algorithm hint: aes ecb
-[+] Plaintext (raw): b'inseclab{secret_of_word}\x08\x08\x08\x08\x08\x08\x08\x08'
-[+] Flag: inseclab{secret_of_word}
-[+] Round-trip encrypt match: True
-```
-
-> **Kiểm chứng chéo:** Bản rõ thô dài `32` byte gồm `24` byte ASCII `inseclab{secret_of_word}` và `8` byte đệm PKCS#7 (`0x08` lặp 8 lần). Giải mã lại bằng thư viện `cryptography` cho kết quả trùng khớp hoàn toàn, và phép mã hóa ngược lại (`re_ct == ct`) trả về **`True`**.
-
-> **[CHỤP ẢNH #5b-5]:** Chụp cửa sổ terminal chạy script `solve_5b.py`, thấy rõ khóa khôi phục `myrealkeyforflag`, bản rõ thô `b'inseclab{secret_of_word}\x08\x08\x08\x08\x08\x08\x08\x08'`, dòng `Flag: inseclab{secret_of_word}` và `Round-trip encrypt match: True`.
+<img width="959" height="237" alt="image" src="https://github.com/user-attachments/assets/b4b3657a-9fc1-473f-adfc-845e60f887c7" />
 
 ---
 
@@ -406,11 +326,3 @@ if __name__ == "__main__":
 - **Flag (5b):** **`inseclab{secret_of_word}`**
 
 ---
-
-#### 4. Checklist ảnh chụp màn hình
-
-- [ ] **#5b-1:** Kết quả liệt kê cấu trúc ZIP của `Stego/res.docx`, thấy rõ `word/flag.xml`, `word/vbaProject.bin` và `trailing: 0`.
-- [ ] **#5b-2:** Nội dung `word/flag.xml` và kết quả giải mã Base64 lớp ngoài ra `GGW+mkEpUnmvFUxFmr61dOBn+axfSA3+oHJPyxDYJbM= - aes ecb`.
-- [ ] **#5b-3:** Mã nguồn VBA giải nén từ `ThisDocument` trong `word/vbaProject.bin`, làm rõ hàm `ExtractKey()` và mảng chỉ số `positions`.
-- [ ] **#5b-4:** Comment XML ẩn ở cuối `word/settings.xml`: `<!-- <key>Xj3mLy9rTqEeaA2lKk0eyfGzfo4rf5l6a7g</key>  -->`.
-- [ ] **#5b-5:** Terminal chạy script `solve_5b.py` in ra khóa `myrealkeyforflag`, flag `inseclab{secret_of_word}` và `Round-trip encrypt match: True`.
