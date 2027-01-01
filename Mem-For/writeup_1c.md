@@ -176,6 +176,8 @@ Thông số PE32+ (x86-64) đã xác minh:
 - `TimeDateStamp`: `Sat Mar 23 11:15:00 2024` (`0x65fe5744`, tức `04:15:00 UTC` — giờ biên dịch file ngay trước khi chạy)
 - `Subsystem`: `Windows CUI` (Console)
 
+<img width="840" height="505" alt="image" src="https://github.com/user-attachments/assets/82dccbfe-a46e-4d06-9d17-217a8c2a558a" />
+
 Bảng section (`objdump -h`):
 
 | Section | Size | VMA | File off | Thuộc tính |
@@ -204,6 +206,8 @@ Các chuỗi đáng chú ý trong `.rdata` (`0x7ff716195000`) và `.data` (`0x7f
 - `0x7ff716195005` (`.rdata`): `"."`
 - `0x7ff716195008` (`.rdata`): `"Your files had been encrypted by Bocchi! The only way to get your files back is to cry :))"`
 
+<img width="820" height="471" alt="image" src="https://github.com/user-attachments/assets/bbd7b0d3-2a82-42dd-a6e1-2e71742b6571" />
+
 Các API/CRT quan trọng trong `.idata`:
 - `api-ms-win-crt-time-l1-1-0.dll`: `_time64` (`0x7ff7161995d0`)
 - `api-ms-win-crt-utility-l1-1-0.dll`: `srand` (`0x7ff7161995f0`), `rand` (`0x7ff7161995e8`)
@@ -213,13 +217,11 @@ Các API/CRT quan trọng trong `.idata`:
 - `api-ms-win-crt-private-l1-1-0.dll`: `strrchr` (`0x7ff716199468`)
 - `api-ms-win-crt-heap-l1-1-0.dll`: `malloc` (`0x7ff716199438`), `free` (`0x7ff716199430`)
 
-> **[CHỤP ẢNH #1c-4]:** Cửa sổ PowerShell hiển thị output `objdump -h` (thấy rõ bảng section với `.bss` tại `VMA 00007ff716198000`, `File off 00008000`) và các import `_time64`, `srand`, `rand`, `fopen`, `fread`, `fwrite`, `getchar`.
+<img width="747" height="887" alt="image" src="https://github.com/user-attachments/assets/ec828d69-812b-4905-bc49-9fb52b2c36f7" />
 
 ---
 
 ### Bước 5: Dịch ngược logic chương trình `bocchi.exe`
-
-*(Lưu ý: theo báo cáo mẫu `Mau_bao_cao.docx`, các hàm RC4 KSA `0x7ff716191460`, PRGA `0x7ff7161915a0`, `encrypt_file` `0x7ff716191600` đã được nhận diện sơ bộ; dưới đây bổ sung và kiểm chứng đầy đủ cả hàm `main` tại `0x7ff716193210` cùng toàn bộ thunk IAT và kiểm chứng chéo S-box/seed.)*
 
 #### 5.1. Hàm `main()` — `0x7ff716193210`
 
@@ -228,6 +230,7 @@ Dùng `objdump`:
 ```powershell
 objdump -d -M intel --start-address=0x7ff716193210 --stop-address=0x7ff716193314 .\out_1c\5772.bocchi.exe.0x7ff716190000.dmp
 ```
+<img width="814" height="1149" alt="image" src="https://github.com/user-attachments/assets/9b76ba11-cdfe-445c-9181-039c22dea3ec" />
 
 Luồng thực thi chính:
 1. Gọi `srand((unsigned int)_time64(NULL))` (`0x7ff716193231` → `0x7ff716193239`).
@@ -246,6 +249,7 @@ Chính lệnh `getchar()` này giữ cho tiến trình `bocchi.exe` (PID `5772`)
 ```powershell
 objdump -d -M intel --start-address=0x7ff716191460 --stop-address=0x7ff716191594 .\out_1c\5772.bocchi.exe.0x7ff716190000.dmp
 ```
+<img width="842" height="1131" alt="image" src="https://github.com/user-attachments/assets/116f15a4-3890-4871-9a1f-d5aeed634c5a" />
 
 - `0x7ff716191479..0x7ff716191531`: GCC vector hóa (SSE2) vòng lặp khởi tạo mảng `S[i] = i` với `i = 0..255` tại **`.bss:0x7ff7161980a0`** (`0x100` bytes).
 - `0x7ff716191533..0x7ff716191578`:
@@ -258,6 +262,7 @@ objdump -d -M intel --start-address=0x7ff716191460 --stop-address=0x7ff716191594
 ```powershell
 objdump -d -M intel --start-address=0x7ff7161915a0 --stop-address=0x7ff7161915fb .\out_1c\5772.bocchi.exe.0x7ff716190000.dmp
 ```
+<img width="1475" height="642" alt="image" src="https://github.com/user-attachments/assets/e2bc1502-9d9a-43af-8711-811cc716e0eb" />
 
 Vòng lặp `0x7ff7161915b8..0x7ff7161915f6` thao tác trực tiếp trên mảng `S` tại `.bss:0x7ff7161980a0` (`r8`):
 - `i = (i + 1) & 0xff` (`dl = r11 + 1`)
@@ -272,6 +277,7 @@ Vòng lặp `0x7ff7161915b8..0x7ff7161915f6` thao tác trực tiếp trên mản
 ```powershell
 objdump -d -M intel --start-address=0x7ff716191600 --stop-address=0x7ff7161916ee .\out_1c\5772.bocchi.exe.0x7ff716190000.dmp
 ```
+<img width="1309" height="1085" alt="image" src="https://github.com/user-attachments/assets/c98950df-a63b-44b5-ac5a-150482c11e91" />
 
 Các lệnh gọi chính (đã ánh xạ chính xác qua thunk `0x7ff716193058..0x7ff716193168`):
 1. `0x7ff71619160b`: gọi `rc4_ksa()` (`0x7ff716191460`) khởi tạo lại bảng `S`.
@@ -281,15 +287,13 @@ Các lệnh gọi chính (đã ánh xạ chính xác qua thunk `0x7ff716193058..
 5. `0x7ff71619168f`: gọi `rc4_prga_xor(buf)` (`0x7ff7161915a0`) để mã hóa tại chỗ.
 6. `0x7ff716191694..0x7ff7161916df`: ghi `"wb"` vào `.bss:0x7ff716198040`, gọi `fopen(path, "wb")`, `fwrite(buf, 1, n, fp)`, `fclose(fp)`, `free(buf)`.
 
-> **[CHỤP ẢNH #1c-5]:** Cửa sổ PowerShell hiển thị disassembly của `rc4_ksa` (`0x7ff716191533..0x7ff716191578`), `rc4_prga_xor` (`0x7ff7161915a0..0x7ff7161915f8`) và `encrypt_file` (`0x7ff716191600..0x7ff7161916e4`), thấy rõ địa chỉ khóa `0x7ff716198050`, S-box `0x7ff7161980a0` và lệnh `xor BYTE PTR [rcx], al`.
-
-> **[CHỤP ẢNH #1c-6]:** Cửa sổ PowerShell hiển thị disassembly hàm `main()` (`0x7ff716193210..0x7ff716193313`), thấy rõ lời gọi `_time64`/`srand`/`rand`, hằng `0x5f` (95), chuỗi `"."`, lời gọi `encrypt_file` (`0x7ff716191600`), `puts` và `getchar()`.
-
 ---
 
 ### Bước 6: Phục hồi khóa RC4 từ `.bss` và kiểm chứng chéo
 
 Đọc `16` bytes tại `.bss:0x7ff716198050` (file offset `0x7ff716198050 - 0x7ff716190000 = 0x8050`) trong `5772.bocchi.exe.0x7ff716190000.dmp`:
+
+<img width="1436" height="84" alt="Screenshot 2026-12-30 144424" src="https://github.com/user-attachments/assets/0ff43986-5dac-464c-8f4a-0a0eb31cfd0c" />
 
 - **Key (hex):** `26615b31754d665131797b733e6a5167`
 - **Key (ASCII):** `&a[1uMfQ1y{s>jQg`
@@ -300,8 +304,6 @@ Ngoài ra, ngay bên cạnh khóa trong `.bss` ta còn quan sát được đúng
 Theo `windows.pstree`, `bocchi.exe` (PID `5772`) khởi chạy lúc **`2024-03-23T04:27:23+00:00`** (Unix timestamp **`1711168043`**). Gọi `ucrtbase.srand(1711168043)` và lấy 16 ký tự `charset[ucrtbase.rand() % 95]` cho ra **trùng khớp tuyệt đối** khóa `&a[1uMfQ1y{s>jQg` (`delta = 0` giây).
 
 *(Lưu ý: ngay cả khi người làm bài không lấy khóa trực tiếp từ `.bss`, việc duyệt `srand(ts)` quanh `CreateTime` của tiến trình cũng khôi phục được chính xác 100% cùng một khóa.)*
-
-> **[CHỤP ẢNH #1c-7]:** Cửa sổ PowerShell hiển thị lệnh đọc 16 bytes tại offset `0x8050` của `5772.bocchi.exe.0x7ff716190000.dmp` ra `26615b31754d665131797b733e6a5167` (`&a[1uMfQ1y{s>jQg`).
 
 ---
 
@@ -384,10 +386,9 @@ S-box match      : True (256/256)
 Plaintext (repr) : b'flag{b1_m4t_c0n_l0c_b0cch1_th3_r0ck!}\n'
 Flag             : flag{b1_m4t_c0n_l0c_b0cch1_th3_r0ck!}
 ```
+<img width="791" height="145" alt="image" src="https://github.com/user-attachments/assets/7e36d25a-c5e4-4bed-81b8-c02fd895c478" />
 
 Mảng trạng thái `S-box` sau khi chạy PRGA đúng `38` bước trùng khớp **`256/256`** bytes với vùng nhớ `.bss:0x7ff7161980a0` của tiến trình `bocchi.exe` — xác nhận chắc chắn không có bất kỳ biến thể RC4 nào khác, khóa hoàn toàn chính xác, và `flag.txt` chính là tệp 38 bytes cuối cùng được `encrypt_file()` xử lý.
-
-> **[CHỤP ẢNH #1c-8]:** Cửa sổ PowerShell hiển thị lệnh chạy `python decrypt_1c.py` và toàn bộ output gồm `Key`, `Ciphertext`, `S-box match : True (256/256)` và `Flag : flag{b1_m4t_c0n_l0c_b0cch1_th3_r0ck!}`.
 
 ---
 
@@ -401,14 +402,3 @@ Mảng trạng thái `S-box` sau khi chạy PRGA đúng `38` bước trùng kh�
 - **Flag:** **`flag{b1_m4t_c0n_l0c_b0cch1_th3_r0ck!}`**
 
 ---
-
-## 5. Checklist ảnh chụp màn hình cho báo cáo
-
-- [ ] **#1c-1:** `zstd -l` / `zstd -d` và kích thước `DESKTOP-EU7F662-20240323-042734.dmp` (`2,146,934,784` bytes)
-- [ ] **#1c-2:** `vol3 ... windows.pstree` thấy `bocchi.exe` (PID `5772`) và `DumpIt.exe` (PID `4372`)
-- [ ] **#1c-3:** `windows.pslist --pid 5772 --dump`, kết quả lọc `filescan_1c.txt` (`0xe60737d9aa80`) và thư mục `out_1c\`
-- [ ] **#1c-4:** `objdump -h` (section table, `.bss` tại `0x8000`) và các import của `bocchi.exe`
-- [ ] **#1c-5:** Disassembly `rc4_ksa`, `rc4_prga_xor`, `encrypt_file` (`0x7ff716191460..0x7ff7161916e4`)
-- [ ] **#1c-6:** Disassembly `main()` (`0x7ff716193210..0x7ff716193313`)
-- [ ] **#1c-7:** Đọc 16 bytes khóa tại offset `0x8050` (`&a[1uMfQ1y{s>jQg`)
-- [ ] **#1c-8:** Chạy `decrypt_1c.py` hiển thị `S-box match : True (256/256)` và `flag{b1_m4t_c0n_l0c_b0cch1_th3_r0ck!}`
