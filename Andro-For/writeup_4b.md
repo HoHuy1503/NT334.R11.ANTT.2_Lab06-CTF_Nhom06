@@ -77,15 +77,6 @@ Chi tiết 3 kiểm tra trong `vn.uit.vongquay.Guard` (theo đúng thứ tự g�
 
 Lớp `vn.uit.vongquay.Native` nạp thư viện native `libspin.so` thông qua `System.loadLibrary("spin")` trong khối `<clinit>` (`code_off=0x11f4`) và khai báo hai hàm `native`:
 
-```java
-public final class Native {
-    static {
-        System.loadLibrary("spin");
-    }
-    public static native String decrypt(String payload, byte[] iv);
-    public static native String getFlag();
-}
-```
 <img width="1919" height="585" alt="image" src="https://github.com/user-attachments/assets/a8c16bb4-2bb8-4a20-805e-3727d113e0d1" />
 
 Lớp `vn.uit.vongquay.MainActivity` (hằng số tĩnh `TARGET = 10`, xác nhận qua `static_values` của lớp là `int:10 (0xa)`):
@@ -128,15 +119,6 @@ Trích xuất `lib/x86_64/libspin.so` (`5,208` byte, ELF64 shared object cho x86
 
 **Nội dung quan trọng trong section `.rodata` (`0x330..0x47a`, chạy `objdump -s -j .rodata`):**
 
-```text
- 0330 3f00696e 7365636c 61627b71 7534795f  ?.inseclab{qu4y_
- 0340 74313370 5f64315f 62346e5f 30695f6c  t13p_d1_b4n_0i_l
- 0350 306c7d00 00000000 00000000 00000000  0l}.............
- 0360 91ed8fa7 c5215e57 65f295cd e9897451  .....!^We.....tQ
- 0370 637c777b f26b6fc5 3001672b fed7ab76  c|w{.ko.0.g+...v
- ...  (256 byte AES forward S-box chuẩn FIPS-197 tại 0x370..0x46f)
- 0470 8d010204 08102040 801b36             ...... @..6
-```
 <img width="901" height="525" alt="image" src="https://github.com/user-attachments/assets/444fb95d-e969-46d7-9469-8d973482a0df" />
 
 - **`.rodata:0x330`:** `"?"` — chuỗi lỗi mặc định mà `Native.decrypt` trả về qua `NewStringUTF` khi dữ liệu/IV/padding không hợp lệ hoặc ký tự không in được.
@@ -147,13 +129,6 @@ Trích xuất `lib/x86_64/libspin.so` (`5,208` byte, ELF64 shared object cho x86
 
 ###### 4.1. Loại bỏ Flag giả #2 — `Java_vn_uit_vongquay_Native_getFlag` (`0x4fa0`)
 
-```asm
-0000000000004fa0 <Java_vn_uit_vongquay_Native_getFlag>:
-    4fa0: mov    rax, QWORD PTR [rdi]          ; rax = *env (JNINativeInterface*)
-    4fa3: mov    rax, QWORD PTR [rax+0x538]    ; NewStringUTF (slot 167)
-    4faa: lea    rsi, [rip-0x4c7f]             ; # 0x332: "inseclab{qu4y_t13p_d1_b4n_0i_l0l}"
-    4fb1: jmp    rax                           ; return env->NewStringUTF(...)
-```
 <img width="1424" height="569" alt="image" src="https://github.com/user-attachments/assets/a50d3fbb-e995-433d-b3bc-ba1ed24e44ba" />
 
 Hàm chỉ gọi `env->NewStringUTF("inseclab{qu4y_t13p_d1_b4n_0i_l0l}")`. Mã băm SHA-256 của chuỗi này là `141e794eac483d894e8f719caa2d5434dbc78e04683ee9a271cbe4d81aa9a4c0`, **không khớp** mã băm đề bài.
@@ -162,20 +137,6 @@ Hàm chỉ gọi `env->NewStringUTF("inseclab{qu4y_t13p_d1_b4n_0i_l0l}")`. Mã b
 
 Hàm nội bộ tại `0x4f70` nhận con trỏ buffer đầu ra qua `rdi`, đọc 16 byte tại `.rodata:0x360` và thực hiện phép biến đổi XOR theo chỉ số `i` (`rdx = 0..15`, thanh ghi `al` tăng thêm `0x1d` sau mỗi vòng lặp):
 
-```asm
-    4f70: xor    eax, eax                      ; al = 0 (sẽ = (i * 0x1d) & 0xff)
-    4f72: lea    rcx, [rip-0x4c19]             ; # 0x360: 91 ed 8f a7 c5 21 5e 57 65 f2 95 cd e9 89 74 51
-    4f79: xor    edx, edx                      ; i = 0
-    4f80: movzx  esi, BYTE PTR [rdx+rcx*1]     ; sil = raw_key[i]
-    4f84: xor    sil, al                       ; sil ^= (i * 0x1d) & 0xff
-    4f87: xor    sil, 0xc3                     ; sil ^= 0xc3
-    4f8b: mov    BYTE PTR [rdi+rdx*1], sil     ; out[i] = sil
-    4f8f: inc    rdx                           ; i++
-    4f92: add    al, 0x1d                      ; al = (al + 0x1d) & 0xff
-    4f94: cmp    rdx, 0x10                     ; i < 16?
-    4f98: jne    4f80
-    4f9a: ret
-```
 <img width="1278" height="432" alt="image" src="https://github.com/user-attachments/assets/53c3f759-e572-452b-af1f-da31384db257" />
 
 Công thức tương đương: `key[i] = raw_key[i] ^ ((i * 0x1d) & 0xff) ^ 0xc3`.
@@ -260,17 +221,6 @@ print("Match   :", actual_sha256 == expected_sha256)
 ```
 
 **Kết quả thực tế khi chạy kiểm chứng (exit code `0`):**
-
-```text
-Key hex : 523376337273335f4e34743176332121
-Key     : R3v3rs3_N4t1v3!!
-IV  hex : 7b8834245bb66c64a0b08ec9313af538
-Raw PT  : b'inseclab{n0_luck_ju5t_gh1dr4}\x03\x03\x03'
-Pad     : 3
-Flag    : inseclab{n0_luck_ju5t_gh1dr4}
-SHA-256 : f96568326dc7772b56b215ed20f278d0e72535b2344e44c07ca7daabc3a02b80
-Match   : True
-```
 
 <img width="712" height="214" alt="image" src="https://github.com/user-attachments/assets/9702f12a-a6f0-4837-afb3-fb1bbb52db85" />
 
