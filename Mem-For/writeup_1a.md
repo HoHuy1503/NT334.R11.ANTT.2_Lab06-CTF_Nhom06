@@ -76,6 +76,7 @@ Offset	Banner
 ```text
 https://launchpad.net/ubuntu/+source/linux-hwe-5.13/5.13.0-39.44~20.04.1
 ```
+<img width="1003" height="178" alt="image" src="https://github.com/user-attachments/assets/0d95dae6-bb5d-40f3-b5e8-39e4e3f76bd4" />
 
 **Cơ chế dựng symbol table (trên Linux/WSL):**
 
@@ -89,6 +90,7 @@ dpkg-deb -x linux-image-unsigned-5.13.0-39-generic-dbgsym_5.13.0-39.44~20.04.1_a
 # 2. Chuyển đổi ELF vmlinux (DWARF + symtab) sang ISF JSON nén .xz
 dwarf2json linux --elf ./ddeb_ext/usr/lib/debug/boot/vmlinux-5.13.0-39-generic | xz -c > ubuntu-5.13.0-39-generic.json.xz
 ```
+<img width="1003" height="398" alt="image" src="https://github.com/user-attachments/assets/081fb2ac-0ae1-48aa-84fa-aa0137b4dcf0" />
 
 *(Lưu ý: tên tệp `.ddeb` tải về trên Launchpad theo mẫu gói `linux-image-unsigned-5.13.0-39-generic-dbgsym` ứng với build `5.13.0-39.44~20.04.1` cho `amd64`; trong phiên làm việc này tệp ISF thành phẩm đã có sẵn để xác minh.)*
 
@@ -97,6 +99,7 @@ dwarf2json linux --elf ./ddeb_ext/usr/lib/debug/boot/vmlinux-5.13.0-39-generic |
 ```powershell
 Copy-Item .\ubuntu-5.13.0-39-generic.json.xz C:\Python314\Lib\site-packages\volatility3\symbols\linux\
 ```
+<img width="1003" height="131" alt="image" src="https://github.com/user-attachments/assets/d419d3f4-f795-479f-b9f4-b2395e111182" />
 
 **Kiểm chứng tệp ISF thực tế đã cài đặt trên máy:**
 
@@ -111,9 +114,6 @@ Copy-Item .\ubuntu-5.13.0-39-generic.json.xz C:\Python314\Lib\site-packages\vola
 | SHA-256 của `vmlinux` nguồn | `cef9821bf17af85fb719a37caef001ecdb7bf93b89cf36f86bbe13e4d775d094` |
 | Thống kê nội dung | `192,721` symbols · `11,836` user types · `19` base types |
 
-<img width="1003" height="178" alt="image" src="https://github.com/user-attachments/assets/0d95dae6-bb5d-40f3-b5e8-39e4e3f76bd4" />
-<img width="1003" height="398" alt="image" src="https://github.com/user-attachments/assets/081fb2ac-0ae1-48aa-84fa-aa0137b4dcf0" />
-<img width="1003" height="131" alt="image" src="https://github.com/user-attachments/assets/d419d3f4-f795-479f-b9f4-b2395e111182" />
 
 
 ---
