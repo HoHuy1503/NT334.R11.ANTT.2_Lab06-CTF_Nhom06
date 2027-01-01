@@ -55,23 +55,8 @@ with zipfile.ZipFile(p, 'r') as z:
 
 **Kết quả thực tế (exit code `0`):**
 
-```text
-ZIP size: 69868 0x110ec
-ZIP SHA-256: c2c323c1dee54d53c2507f76af819b555fd445813719867ca2eb3aa14778ea5f
-Archive comment: b''
+<img width="1394" height="798" alt="image" src="https://github.com/user-attachments/assets/e47c5c83-8344-4ed5-914c-1bf57dbbcee4" />
 
-Entry: chal.png
-  compressed=37499, uncompressed=38156, method=8, CRC=0x8bf4ce81
-  date_time (ZIP): (2025, 3, 16, 6, 16, 10), NTFS mtime (UTC): 2025-03-16T10:16:08.216989+00:00
-  SHA-256: 8de6d51d278091fd3374b9c7e8aba17b99768f77d8ef29f3cec9be9ecef46288
-  magic (16B): 255044462d312e370a25e2e3cfd30a31 | b'%PDF-1.7\n%\xe2\xe3\xcf\xd3\n1'
-
-Entry: flag
-  compressed=32099, uncompressed=106089, method=8, CRC=0x5c626f18
-  date_time (ZIP): (2025, 3, 16, 9, 28, 42), NTFS mtime (UTC): 2025-03-16T13:28:41.275972+00:00
-  SHA-256: 1b9ae40a015f35d1512d5caefd30c1e0ff2e469142fef0c54ab0bce624d703e2
-  magic (16B): 7265706c616365732076303131000000 | b'replaces v011\x00\x00\x00'
-```
 
 **Kiểm tra tuần tự từng header trong tệp ZIP:**
 
@@ -89,7 +74,7 @@ Ngay từ 16 byte đầu tiên, cả hai tệp đều **đúng với tên gọi 
 - `chal.png` mang phần mở rộng `.png` nhưng magic bytes thực tế là `25 50 44 46 2d 31 2e 37` (**`%PDF-1.7`**).
 - `flag` không có phần mở rộng và mở đầu bằng chuỗi lạ **`replaces v011\x00`**.
 
-> **[CHỤP ẢNH #5a-1]:** Chụp cửa sổ terminal hiển thị kết quả kiểm tra `not_what_it_seems.zip` (kích thước, SHA-256, danh sách 2 entry `chal.png` và `flag`), làm nổi bật magic bytes `255044462d312e37` (`%PDF-1.7`) của `chal.png` và `7265706c616365732076303131` (`replaces v011`) của `flag`.
+
 
 ---
 
@@ -114,6 +99,9 @@ if m:
 
 **Kết quả thực tế:**
 
+<img width="1256" height="832" alt="image" src="https://github.com/user-attachments/assets/6f9b5551-7370-4180-9579-c75f83fc1b59" />
+
+
 - Chiều dài `38,156` byte, chỉ có duy nhất `1` dấu `%%EOF` tại offset `38,150` (`startxref = 37784`), kết thúc bằng `\n` tại byte cuối cùng — **không có dữ liệu nối thêm sau EOF**.
 - `1 0 obj` là từ điển mã hóa PDF tiêu chuẩn:
   - `/Filter /Standard`, `/V 5`, `/R 6`, `/Length 256`
@@ -125,7 +113,6 @@ if m:
 
 Vì vậy, trong phạm vi bài toán *"không được giấu đi bằng những kỹ thuật phức tạp"*, `chal.png` là một tệp PDF mã hóa AES-256 đánh lạc hướng (hoặc khóa bằng mật khẩu không có trong bộ dữ liệu cung cấp), và ta chuyển trọng tâm sang tệp còn lại là **`flag`**.
 
-> **[CHỤP ẢNH #5a-2]:** Chụp cửa sổ terminal hiển thị từ điển `/Encrypt` (`1 0 obj`) của `chal.png` với các trường `/V 5`, `/R 6`, `/CFM /AESV3`, `/Length 256` và kết quả xác nhận chỉ có 1 `%%EOF` ở cuối tệp.
 
 ---
 
@@ -133,16 +120,8 @@ Vì vậy, trong phạm vi bài toán *"không được giấu đi bằng nhữn
 
 Đọc 128 byte đầu tiên của `flag`:
 
-```text
-0000: 7265706c616365732076303131000000  replaces v011...
-0010: 0780000003b100000000000000960000  ................
-0020: 00110000000101000000130000000842  ...............B
-0030: 90000042900000000000140000000400  ...B............
-0040: 00000300000016000000040000000100  ................
-0050: 000015000003870000001067696d702d  ...........gimp-
-0060: 696d6167652d67726964000000000100  image-grid......
-0070: 000119287374796c6520736f6c696429  ...(style solid)
-```
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/212fd2fb-f596-4edb-845e-4c10478d58e1" />
+
 
 Quan sát thấy các dấu hiệu đặc trưng của định dạng ảnh **GIMP XCF phiên bản `v011`**:
 
@@ -169,7 +148,8 @@ Quan sát thấy các dấu hiệu đặc trưng của định dạng ảnh **GI
 
 Khi thay `replaces v011\x00` bằng `gimp xcf v011\x00`, tệp `flag` trở thành tệp XCF hoàn chỉnh (SHA-256 sau khi sửa: `cf6cd53f3f32841a2822e9afe8e34aa0217310b1ca35c763a3b784e68578b8e2`).
 
-> **[CHỤP ẢNH #5a-3]:** Chụp cửa sổ hex dump (hoặc HxD/ImHex/terminal) của `flag` tại offset `0x00..0x7f` thể hiện rõ chuỗi giả `replaces v011` và parasite `gimp-image-grid` ở offset `0x5b`, kèm ảnh sau khi sửa 8 byte đầu thành `gimp xcf v011`.
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/e9429482-8134-441d-a91c-db41a67c2f9b" />
+
 
 ---
 
@@ -181,105 +161,29 @@ Khi duyệt bảng con trỏ 64-bit của tệp XCF v011 (`prop_type=17` có gi�
   - Tên: `Screenshot_2025-03-16_05_25_04.png`
   - Kích thước: `1920 × 945`, `type = 0` (`RGB`, 3 byte/pixel)
   - Con trỏ hierarchy: `0x529` (`450` tile `64×64`)
+
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/446cb00f-df34-49ed-a70e-6a2c7e8d2420" />
+
 - **1 Layer Mask** gắn vào layer trên tại offset `0x18268`:
   - Tên: `Screenshot_2025-03-16_05_25_04.png mask`
   - Kích thước: `1920 × 945`, `1` byte/pixel (grayscale alpha)
   - Con trỏ hierarchy: `0x18337` (`450` tile `64×64`)
 
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/4f3a74bf-d0e9-484a-902f-b34237676ad2" />
+
 **Cơ chế che giấu:** Khi mở tệp XCF trong GIMP, layer mask có một nét vẽ **màu đen** (giá trị `0` = trong suốt, vùng bounding box `(0, 109) → (277, 167)`, gồm `14,161` pixel khác `255`) che đúng vùng góc trên bên trái của cửa sổ trình soạn thảo **Mousepad** — chính là nơi chứa flag. Khi tắt/xóa layer mask (hoặc giải mã trực tiếp dữ liệu điểm ảnh của layer gốc mà không áp mask), toàn bộ dòng chữ bị che sẽ hiện ra.
 
-**Script Python tái hiện (sửa magic bytes, giải mã RLE cho cả layer gốc và layer mask, xuất ra thư mục tạm để xem):**
-
-```python
-import zipfile, struct, os, tempfile
-from PIL import Image
-
-with zipfile.ZipFile(r'Stego/not_what_it_seems.zip', 'r') as z:
-    raw = z.read('flag')
-
-# Khôi phục magic bytes XCF v011
-data = b'gimp xcf v011\x00' + raw[14:]
-
-def read_rle_channel(buf, off, count):
-    out = bytearray()
-    while len(out) < count:
-        n = buf[off]
-        off += 1
-        if n <= 126:
-            val = buf[off]; off += 1
-            out.extend([val] * (n + 1))
-        elif n == 127:
-            cnt = (buf[off] << 8) | buf[off + 1]; val = buf[off + 2]; off += 3
-            out.extend([val] * cnt)
-        elif n == 128:
-            cnt = (buf[off] << 8) | buf[off + 1]; off += 2
-            out.extend(buf[off:off + cnt]); off += cnt
-        else:
-            cnt = 256 - n
-            out.extend(buf[off:off + cnt]); off += cnt
-    return out[:count], off
-
-def decode_hierarchy(buf, hptr, mode):
-    w, h, bpp, lptr = struct.unpack_from('>IIIQ', buf, hptr)
-    lw, lh = struct.unpack_from('>II', buf, lptr)
-    off = lptr + 8
-    tiles = []
-    while True:
-        tp = struct.unpack_from('>Q', buf, off)[0]
-        off += 8
-        if tp == 0:
-            break
-        tiles.append(tp)
-    cols = (lw + 63) // 64
-    img = Image.new(mode, (lw, lh))
-    pix = img.load()
-    for idx, tp in enumerate(tiles):
-        r, c = divmod(idx, cols)
-        tw = min(64, lw - c * 64)
-        th = min(64, lh - r * 64)
-        cur = tp
-        channels = []
-        for _ in range(bpp):
-            ch, cur = read_rle_channel(buf, cur, tw * th)
-            channels.append(ch)
-        for y in range(th):
-            for x in range(tw):
-                i = y * tw + x
-                pix[c * 64 + x, r * 64 + y] = channels[0][i] if bpp == 1 else tuple(ch[i] for ch in channels)
-    return img
-
-outdir = os.path.join(tempfile.gettempdir(), 'lab6_5a_out')
-os.makedirs(outdir, exist_ok=True)
-layer_img = decode_hierarchy(data, 0x529, 'RGB')
-mask_img = decode_hierarchy(data, 0x18337, 'L')
-layer_img.save(os.path.join(outdir, 'layer.png'))
-mask_img.save(os.path.join(outdir, 'mask.png'))
-rgba = layer_img.convert('RGBA')
-rgba.putalpha(mask_img)
-rgba.save(os.path.join(outdir, 'composite.png'))
-print('Saved to:', outdir)
-```
-
-*(Hoặc trực tiếp trong GUI GIMP: đổi tên tệp thành `flag_fixed.xcf` sau khi sửa 8 byte magic → mở bằng GIMP → chuột phải vào thumbnail Layer Mask ở bảng Layers → chọn **Disable Layer Mask** hoặc **Delete Layer Mask**.)*
-
-**Kiểm tra tính toàn vẹn của tệp XCF:**
-
-- Tile cuối cùng của layer gốc kết thúc tại `0x1822c` (`98,860`), cách điểm bắt đầu mask (`0x18268`) đúng `60` byte — đây là 5 mipmap level rỗng chuẩn của GIMP (`960×472`, `480×236`, `240×118`, `120×59`, `60×29`, mỗi level 12 byte).
-- Tile cuối cùng của mask kết thúc tại `0x19e2d` (`106,029`), cách cuối tệp (`0x19e69` = `106,089`) đúng `60` byte — cũng là 5 mipmap level rỗng tương tự.
-- Vùng nền cửa sổ Mousepad (ví dụ dòng `y = 500`) chỉ gồm đúng 3 màu RGB đồng nhất `(35, 37, 46)`, `(17, 18, 23)`, `(13, 14, 17)` — **không có dữ liệu LSB hay dữ liệu thừa nối thêm**.
+*Mở trực tiếp trong GUI GIMP: đổi tên tệp thành `flag.xcf` sau khi sửa 8 byte magic → mở bằng GIMP → chuột phải vào thumbnail Layer Mask ở bảng Layers → chọn **Disable Layer Mask** hoặc **Delete Layer Mask**.*
 
 **Kết quả hiển thị:**
 
 - Khi áp layer mask (`composite.png`): góc trên bên trái cửa sổ `*Untitled 1 - Mousepad` bị che kín bởi một vệt trong suốt màu trắng/đen tại tọa độ `(0, 109) → (277, 167)`.
+
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/f008c0b1-8d32-4ce5-8c42-ba1d06990f96" />
+
 - Khi bỏ layer mask (`layer.png`): dòng 1 của cửa sổ `*Untitled 1 - Mousepad` hiện rõ chuỗi flag:
 
-```text
-inseclab{this_is_a_flag}
-```
-
-> **[CHỤP ẢNH #5a-4]:** Chụp ảnh so sánh **trước và sau khi tắt/bỏ layer mask** (trong GIMP hoặc mở song song `composite.png` và `layer.png`), làm nổi bật vùng tọa độ `(0, 109) → (277, 167)` bị che khuất.
-
-> **[CHỤP ẢNH #5a-5]:** Chụp ảnh phóng to dòng 1 trong cửa sổ `*Untitled 1 - Mousepad` của `layer.png`, thấy rõ từng ký tự của flag **`inseclab{this_is_a_flag}`**.
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/eb579e12-d1a4-4415-8034-7e9941206058" />
 
 ---
 
@@ -289,15 +193,6 @@ inseclab{this_is_a_flag}
   1. **Đánh lạc hướng bằng phần mở rộng giả (`chal.png`):** thực chất là tệp `%PDF-1.7` mã hóa AES-256 (`/V 5`, `/R 6`, `AESV3`), không có dữ liệu thừa sau `%%EOF` và không mở được bằng mật khẩu rỗng, flag hay các từ khóa ngữ cảnh thông dụng.
   2. **Đổi magic header (`flag`):** tệp ảnh GIMP XCF `v011` bị thay 8 byte đầu từ `gimp xcf` thành `replaces` (tổng thể `replaces v011\x00`), khiến các công cụ xem ảnh thông thường không nhận diện được định dạng.
   3. **Che nội dung bằng Layer Mask:** trong tệp XCF có 1 layer (`Screenshot_2025-03-16_05_25_04.png`, `1920×945`) kèm 1 layer mask tô đen vùng `(0, 109) → (277, 167)` nhằm che dòng chữ ở dòng 1 của trình soạn thảo Mousepad.
-- **Lưu ý xác minh:** Đã kiểm chứng toàn bộ cấu trúc ZIP (0 byte thừa), toàn bộ ranh giới tile XCF (0 byte thừa ngoài 5 mipmap level rỗng chuẩn mỗi hierarchy) và kiểm tra dòng pixel nền không chứa LSB stego.
 - **Flag (5a):** **`inseclab{this_is_a_flag}`**
 
 ---
-
-#### 4. Checklist ảnh chụp màn hình
-
-- [ ] **#5a-1:** Terminal kiểm tra `not_what_it_seems.zip` (kích thước, SHA-256, 2 tệp con, magic bytes `%PDF-1.7` và `replaces v011`).
-- [ ] **#5a-2:** Terminal hiển thị từ điển `/Encrypt` (`1 0 obj`, `/V 5`, `/R 6`, `/CFM /AESV3`) và `%%EOF` của `chal.png`.
-- [ ] **#5a-3:** Hex dump của `flag` thể hiện `replaces v011` → sửa thành `gimp xcf v011` và chuỗi parasite `gimp-image-grid`.
-- [ ] **#5a-4:** Ảnh trước/sau khi tắt hoặc bỏ layer mask (`composite.png` vs `layer.png`, hoặc giao diện GIMP).
-- [ ] **#5a-5:** Ảnh phóng to dòng 1 cửa sổ `*Untitled 1 - Mousepad` hiển thị rõ **`inseclab{this_is_a_flag}`**.
