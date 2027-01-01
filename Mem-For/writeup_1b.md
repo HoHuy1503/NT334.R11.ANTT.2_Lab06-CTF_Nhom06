@@ -35,13 +35,16 @@ vol3 -f .\dump.raw windows.filescan > filescan_1b.txt
 
 **Các thông tin quan trọng thu được:**
 - **`windows.info`**: Windows 7 SP1 x64 (`Major/Minor: 15.7601`, `NTBuildLab: 7601.23915.amd64fre.win7sp1_ldr`, `Kernel Base: 0xf80002805000`, `DTB: 0x187000`, `SystemTime: 2022-04-08 19:05:12+00:00`).
+<img width="1239" height="580" alt="image" src="https://github.com/user-attachments/assets/8032a000-ac83-4b15-a0c3-5a305bc52fbf" />
+
 - **`windows.pstree` & `windows.cmdline`**:
   - `lsass.exe` (PID `464`) — tiến trình quản lý xác thực của Windows.
   - `sshd.exe` (PID `1696`, chạy dưới dịch vụ `cygrunsrv.exe` từ `C:\Program Files\OpenSSH\usr\sbin\sshd.exe`) — máy có cài và chạy dịch vụ OpenSSH.
   - `chrome.exe` (PID `2332`, chạy lúc `19:02:52 UTC`, thoát lúc `19:05:17 UTC`) — trình duyệt Google Chrome vừa được sử dụng ngay trước lúc chụp RAM.
   - `DumpIt.exe` (PID `4512`, `C:\Users\TEMP\Downloads\DumpIt.exe`) — công cụ chụp ảnh RAM.
 
-> **[CHỤP ẢNH #1b-1]:** Chụp cửa sổ PowerShell hiển thị kết quả `vol3 -f .\dump.raw windows.info` (thấy rõ `7601.23915.amd64fre.win7sp1_ldr` và `SystemTime`) cùng đoạn `windows.pstree` có các tiến trình `lsass.exe` (`464`), `sshd.exe` (`1696`), `chrome.exe` (`2332`) và `DumpIt.exe` (`4512`).
+<img width="1916" height="767" alt="image" src="https://github.com/user-attachments/assets/18c38d8b-8b8a-4f0b-aaec-4f7e12d16ef3" />
+
 
 ---
 
@@ -67,14 +70,15 @@ vol3 -f .\dump.raw -o .\out_1b windows.dumpfiles --physaddr 0x13fb0cf20
 vol3 -f .\dump.raw -o .\out_1b windows.dumpfiles --physaddr 0x13fc30070
 vol3 -f .\dump.raw -o .\out_1b windows.dumpfiles --physaddr 0x13fc66660
 ```
+<img width="1156" height="720" alt="image" src="https://github.com/user-attachments/assets/4b2c02a7-04de-4bd9-af60-b97d12ce487c" />
 
 Đọc nội dung 2 tệp `flag.txt.dat` và `flag.txt.txt.dat`, cả hai đều chứa **mảnh thứ 1 của Flag 1**:
 
 ```text
 inseclab{w3lcom3_t0
 ```
+<img width="1600" height="88" alt="image" src="https://github.com/user-attachments/assets/295cb786-dc55-4c69-bed4-6f6215fff664" />
 
-> **[CHỤP ẢNH #1b-2]:** Chụp kết quả lọc `filescan_1b.txt` (thấy rõ 4 offset trên), các lệnh `windows.dumpfiles`, và nội dung tệp `flag.txt` hiển thị chuỗi `inseclab{w3lcom3_t0`.
 
 ##### Bước 3: Mở khóa tệp nén RAR5 `h4lf-fl4g.rar` và ghép 2 mảnh flag
 
@@ -92,6 +96,7 @@ Chạy `hashcat` với bộ từ điển `rockyou.txt` trên WSL:
 echo '$rar5$16$7a3f367e550900d03550fdaaa0937470$15$6cff83d489ca5fef8c6ae8fc7abd4168$8$2948156db3e079b9' > ~/rar5.txt
 hashcat -m 13000 -a 0 ~/rar5.txt ~/rockyou.txt --force
 ```
+<img width="1353" height="946" alt="image" src="https://github.com/user-attachments/assets/fcf4eb86-8063-41db-b506-3b8c8b6214aa" />
 
 Chỉ sau **10 giây**, `hashcat` tìm ra mật khẩu tệp nén là **`r0cky0u`**:
 
@@ -99,17 +104,18 @@ Chỉ sau **10 giây**, `hashcat` tìm ra mật khẩu tệp nén là **`r0cky0u
 $rar5$16$7a3f367e550900d03550fdaaa0937470$15$6cff83d489ca5fef8c6ae8fc7abd4168$8$2948156db3e079b9:r0cky0u
 Status...........: Cracked
 ```
+<img width="1005" height="504" alt="image" src="https://github.com/user-attachments/assets/cb17a529-afe1-44c6-8909-be840b6a016f" />
 
 Giải nén `h4lf-fl4g.rar` bằng mật khẩu `r0cky0u`, mở `h4lf-fl4g.txt` thu được **mảnh thứ 2 của Flag 1**:
 
 ```text
 _th3_w0rld_NHK}
 ```
+<img width="813" height="249" alt="image" src="https://github.com/user-attachments/assets/721e98c9-2177-4204-afcf-f1db0457dfe9" />
 
 Ghép mảnh 1 và mảnh 2 lại:
 - **Flag 1:** **`inseclab{w3lcom3_t0_th3_w0rld_NHK}`**
 
-> **[CHỤP ẢNH #1b-3]:** Chụp cửa sổ WSL hiển thị `hashcat -m 13000` trả về `Status: Cracked` với mật khẩu `r0cky0u`, và ảnh mở tệp `h4lf-fl4g.txt` hiển thị `_th3_w0rld_NHK}`.
 
 ---
 
@@ -131,12 +137,14 @@ vol3 -f .\dump.raw -o .\out_1b windows.dumpfiles --physaddr 0x13e87a5e0
 vol3 -f .\dump.raw -o .\out_1b windows.dumpfiles --physaddr 0x13ef22f20
 vol3 -f .\dump.raw -o .\out_1b windows.dumpfiles --physaddr 0x13f055210
 ```
+<img width="1418" height="406" alt="image" src="https://github.com/user-attachments/assets/b026fbaa-d6da-4893-b7c0-bbeb349370cb" />
 
 Phân tích các URL trong `Tabs_13293918175069523.dat` cho thấy người dùng/kẻ xâm nhập đã truy cập các trang liên quan đến `DumpIt`, `WinRAR`, `hidden-tear`, và đặc biệt là một liên kết **Pastebin** bất thường:
 
 ```text
 https://pastebin.com/k2HuWZmp
 ```
+<img width="1918" height="479" alt="image" src="https://github.com/user-attachments/assets/9a7df2bf-421e-4ddc-b4d4-f7ae624697a7" />
 
 Mở đường dẫn `https://pastebin.com/k2HuWZmp`, nội dung bên trong trỏ tới một tệp Google Drive tên **`empty.txt`**:
 
@@ -144,7 +152,11 @@ Mở đường dẫn `https://pastebin.com/k2HuWZmp`, nội dung bên trong tr�
 https://drive.google.com/file/d/1TxvMNbxdvHVGnz4Om7YQ1GUbRWjD7wZc/view
 ```
 
-> **[CHỤP ẢNH #1b-4]:** Chụp cửa sổ terminal hiển thị đường dẫn `https://pastebin.com/k2HuWZmp` trích xuất từ `Tabs_13293918175069523.dat` (và ảnh trang Pastebin / giao diện tệp `empty.txt` trên Google Drive với dòng chữ `"nothing here, but it here"`).
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/cf7da3af-c93f-47fc-93e1-323f193f7fbe" />
+
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/dc85a658-20b4-476e-8bfa-5e670a1644d1" />
+
+
 
 ##### Bước 5: Nhận diện và giải mã Whitespace Steganography (`stegsnow`)
 
@@ -153,6 +165,7 @@ Tải nguyên bản tệp `empty.txt` về `out_1b\empty.txt` (không copy-paste
 ```powershell
 python -c "d=open(r'out_1b\empty.txt','rb').read(); print(len(d), repr(d[:300]))"
 ```
+<img width="1916" height="98" alt="image" src="https://github.com/user-attachments/assets/f661911f-92fd-4a31-83f4-c3613c3eb3c7" />
 
 Kết quả cho thấy dù chỉ hiển thị vỏn vẹn 25 ký tự `nothing here, but it here`, tệp thực tế nặng tới **`304` bytes**, phần còn lại gồm toàn chuỗi ký tự **khoảng trắng (`0x20`) và tab (`\t`)** canh theo cột 8 ký tự — đây là dấu hiệu đặc trưng của công cụ giấu tin **SNOW** (`stegsnow`).
 
@@ -166,7 +179,8 @@ stegsnow -C /mnt/c/HK5/NT334/Lab6-CTF/Mem-For/out_1b/empty.txt
 Kết quả giải mã trả về rõ chuỗi flag:
 - **Flag 2:** **`inseclab{y0u_c4n_s33_fl4g}`**
 
-> **[CHỤP ẢNH #1b-5]:** Chụp cửa sổ PowerShell hiển thị `len(d) = 304` cùng các ký tự `\t` và khoảng trắng trong `empty.txt`, và cửa sổ WSL chạy `stegsnow -C .../empty.txt` xuất ra `inseclab{y0u_c4n_s33_fl4g}`.
+<img width="1019" height="56" alt="image" src="https://github.com/user-attachments/assets/7aa6bc6e-3025-42c0-9bdc-2b5db029fd0d" />
+
 
 ---
 
@@ -180,6 +194,7 @@ Trước tiên dùng Volatility 3 trích xuất bảng băm tài khoản cục b
 vol3 -f .\dump.raw windows.registry.hashdump
 vol3 -f .\dump.raw windows.registry.lsadump
 ```
+<img width="1919" height="783" alt="image" src="https://github.com/user-attachments/assets/fd355ac9-de10-434c-851b-2b7c1bd71693" />
 
 **Kết quả `hashdump`:**
 
@@ -197,11 +212,11 @@ vol3 -f .\dump.raw windows.registry.lsadump
 
 Tài khoản người dùng chính trên máy (RID `1000`, tên thư mục `\Users\NHK-InsecLab`) là **`NHK-InsecLab`** với NTLM hash `141be588e38b145c4e1f274b646898eb`.
 
-> **[CHỤP ẢNH #1b-6]:** Chụp cửa sổ PowerShell hiển thị kết quả `vol3 -f .\dump.raw windows.hashdump` (thấy đủ 5 tài khoản, nổi bật `NHK-InsecLab` với hash `141be588e38b145c4e1f274b646898eb`) và `vol3 -f .\dump.raw windows.registry.lsadump`.
-
 ##### Bước 7: Khôi phục mật khẩu tài khoản `NHK-InsecLab` từ bộ nhớ phiên Windows 7 và kiểm chứng
 
 - **Thử kiểm tra từ điển:** Tra cứu trực tuyến (CrackStation) và chạy `hashcat -m 1000` với toàn bộ 14.3 triệu mục trong `rockyou.txt` đều trả về `Status: Exhausted` (`0/1`), cho thấy mật khẩu này là chuỗi đặt riêng không nằm trong từ điển phổ thông.
+<img width="1174" height="485" alt="image" src="https://github.com/user-attachments/assets/9006ae7d-7ec8-49c2-8dc4-db81eae51483" />
+
 - **Phân tích bộ nhớ tiến trình xác thực trên Windows 7 SP1:**
   - Trên Windows 7 SP1 x64, gói xác thực WDigest (`wdigest.DLL`) mặc định vẫn lưu thông tin đăng nhập tương tác của phiên hiện tại trong danh sách liên kết `l_LogSessList` của tiến trình `lsass.exe` (PID `464`), được bảo vệ trong RAM bằng khóa đối xứng của `lsasrv.dll`.
   - Khi duyệt danh sách phiên WDigest của `lsass.exe` (PID `464`) trong ảnh RAM `dump.raw` (bằng thư viện đọc ảnh bộ nhớ `memprocfs`), ta ghi nhận 2 bản ghi phiên có dữ liệu mật khẩu thuộc máy `IEWIN7`:
@@ -216,7 +231,7 @@ Tài khoản người dùng chính trên máy (RID `1000`, tên thư mục `\Use
 
 - **Flag 3 (Password laptop của Jack):** **`AntiNHK`**
 
-> **[CHỤP ẢNH #1b-7]:** Chụp cửa sổ terminal hiển thị kết quả giải mã phiên WDigest cho `sshd_server` (`D@rj33l1ng`) và `NHK-InsecLab` (`AntiNHK`), kèm dòng kiểm chứng `NTLM(AntiNHK): 141be588e38b145c4e1f274b646898eb MATCH: True`.
+<img width="1114" height="948" alt="image" src="https://github.com/user-attachments/assets/913dc84c-7e4c-4ed6-b34e-e0c18eade951" />
 
 ---
 
@@ -228,11 +243,3 @@ Tài khoản người dùng chính trên máy (RID `1000`, tên thư mục `\Use
 | **Ý 2** | Dấu vết trình duyệt Chrome (`Tabs_...` → Pastebin → `empty.txt` → `stegsnow -C`) | **`inseclab{y0u_c4n_s33_fl4g}`** |
 | **Ý 3** | Mật khẩu laptop của Jack (user `NHK-InsecLab`, NTLM `141be588e38b145c4e1f274b646898eb`) | **`AntiNHK`** |
 
-**Checklist 7 ảnh cần chụp cho Bài 1b:**
-- `#1b-1`: Output `windows.info` và `windows.pstree` (`lsass.exe`, `sshd.exe`, `chrome.exe`, `DumpIt.exe`).
-- `#1b-2`: Kết quả lọc `filescan_1b.txt`, lệnh `windows.dumpfiles` và nội dung mảnh 1 (`inseclab{w3lcom3_t0`).
-- `#1b-3`: `hashcat -m 13000` crack `h4lf-fl4g.rar` ra `r0cky0u` và nội dung `h4lf-fl4g.txt` (`_th3_w0rld_NHK}`).
-- `#1b-4`: URL `https://pastebin.com/k2HuWZmp` trong `Tabs_13293918175069523.dat` và trang Google Drive `empty.txt`.
-- `#1b-5`: Kiểm tra 304 bytes khoảng trắng/tab trong `empty.txt` và lệnh `stegsnow -C` ra `inseclab{y0u_c4n_s33_fl4g}`.
-- `#1b-6`: Output `windows.hashdump` và `windows.registry.lsadump`.
-- `#1b-7`: Kết quả khôi phục `AntiNHK` và dòng kiểm chứng `NTLM(AntiNHK) == 141be588e38b145c4e1f274b646898eb`.
