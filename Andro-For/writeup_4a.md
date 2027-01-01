@@ -65,56 +65,6 @@ apktool d .\bypass_login.apk -o .\bypass_login_dec
 
 Giải mã tệp nhị phân `AndroidManifest.xml` (AXML) thu được cấu trúc thực tế như sau:
 
-```xml
-<manifest android:versionCode="1"
-          android:versionName="1.0"
-          android:compileSdkVersion="32"
-          android:compileSdkVersionCodename="12"
-          package="com.example.trungquyenapp"
-          platformBuildVersionCode="32"
-          platformBuildVersionName="12">
-
-    <uses-sdk android:minSdkVersion="21"
-              android:targetSdkVersion="32" />
-
-    <application
-        android:theme="@style/Theme.TrungQuyenApp"
-        android:label="@string/app_name"
-        android:icon="@mipmap/ic_launcher"
-        android:debuggable="true"
-        android:testOnly="true"
-        android:allowBackup="true"
-        android:supportsRtl="true"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:appComponentFactory="androidx.core.app.CoreComponentFactory">
-
-        <activity
-            android:theme="@style/Theme.TrungQuyenApp.NoActionBar"
-            android:label="@string/title_activity_user"
-            android:name="com.example.trungquyenapp.User"
-            android:exported="false" />
-
-        <activity
-            android:name="com.example.trungquyenapp.MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <provider
-            android:name="androidx.startup.InitializationProvider"
-            android:exported="false"
-            android:authorities="com.example.trungquyenapp.androidx-startup">
-            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer"
-                       android:value="androidx.startup" />
-            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-                       android:value="androidx.startup" />
-        </provider>
-    </application>
-</manifest>
-```
 <img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/0f138ea3-9eb8-4099-878a-ab3b3c01514e" />
 
 **Các cờ và thành phần quan trọng rút ra từ Manifest:**
@@ -159,31 +109,6 @@ Các trường tĩnh đã xác minh:
 
 **Mã Java tương đương (tái tạo trực tiếp từ bytecode trên):**
 
-```java
-package com.example.trungquyenapp;
-
-public class MainActivity extends AppCompatActivity {
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-
-        TextView username = (TextView) findViewById(R.id.username);
-        TextView password = (TextView) findViewById(R.id.password);
-        MaterialButton loginbtn = (MaterialButton) findViewById(R.id.loginbtn);
-
-        loginbtn.setOnClickListener(view -> {
-            if (username.getText().toString().equals("admin")
-                    && password.getText().toString().equals("admin")) {
-                Toast.makeText(this, "LOGIN SUCCESSFUL", Toast.LENGTH_SHORT).show();
-                startActivity(new Intent(this, User.class));
-            } else {
-                Toast.makeText(this, "LOGIN FAILED !!!", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-}
-```
 <img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/0a059dd6-67c1-44fd-bd50-cea3c0fe1748" />
 
 **Các chi tiết kỹ thuật đáng chú ý:**
@@ -214,11 +139,6 @@ adb install -t .\bypass_login.apk
 ```
 
 Nhập **`Username = admin`** và **`Password = admin`**, sau đó nhấn **`LOGIN`**. Ứng dụng hiển thị Toast `LOGIN SUCCESSFUL` và chuyển sang màn hình `User` có nội dung:
-
-```text
-Here your flag:
-inseclab{w3lc0m3_t0_@ndr01d_Ch@ll3ng3!!!}
-```
 
 <img width="403" height="481" alt="Screenshot 2026-12-30 133733" src="https://github.com/user-attachments/assets/ca929e61-3e9e-4260-8617-db202d089e3b" />
 
