@@ -45,17 +45,7 @@ vol3 -f .\memory.dmp banners.Banners
 
 **Kết quả thực tế (exit code `0`, `Volatility 3 Framework 2.28.2`):**
 
-```text
-Offset	Banner
-
-0x3a52bc88	Linux version 5.13.0-39-generic (buildd@lcy02-amd64-080) (gcc (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0, GNU ld (GNU Binutils for Ubuntu) 2.34) #44~20.04.1-Ubuntu SMP Thu Mar 24 16:43:35 UTC 2022 (Ubuntu 5.13.0-39.44~20.04.1-generic 5.13.19)
-0x3d6001e0	Linux version 5.13.0-39-generic (buildd@lcy02-amd64-080) (gcc (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0, GNU ld (GNU Binutils for Ubuntu) 2.34) #44~20.04.1-Ubuntu SMP Thu Mar 24 16:43:35 UTC 2022 (Ubuntu 5.13.0-39.44~20.04.1-generic 5.13.19)
-0x3e8e5ad8	Linux version 5.13.0-39-generic (buildd@lcy02-amd64-080) (gcc (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0, GNU ld (GNU Binutils for Ubuntu) 2.34) #44~20.04.1-Ubuntu SMP Thu Mar 24 16:43:35 UTC 2022 (Ubuntu 5.13.0-39.44~20.04.1-generic 5.13.19)9)
-0x5a25eb18	Linux version 5.13.0-39-generic (buildd@lcy02-amd64-080) (gcc (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0, GNU ld (GNU Binutils for Ubuntu) 2.34) #44~20.04.1-Ubuntu SMP Thu Mar 24 16:43:35 UTC 2022 (Ubuntu 5.13.0-39.44~20.04.1-generic 5.13.19)9)
-0x6e955b58	Linux version 5.13.0-39-generic (buildd@lcy02-amd64-080) (gcc (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0, GNU ld (GNU Binutils for Ubuntu) 2.34) #44~20.04.1-Ubuntu SMP Thu Mar 24 16:43:35 UTC 2022 (Ubuntu 5.13.0-39.44~20.04.1-generic 5.13.19)9)
-0x79584b98	Linux version 5.13.0-39-generic (buildd@lcy02-amd64-080) (gcc (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0, GNU ld (GNU Binutils for Ubuntu) 2.34) #44~20.04.1-Ubuntu SMP Thu Mar 24 16:43:35 UTC 2022 (Ubuntu 5.13.0-39.44~20.04.1-generic 5.13.19)9)
-0x79d00008	Linux version 5.13.0-39-generic (buildd@lcy02-amd64-080) (gcc (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0, GNU ld (GNU Binutils for Ubuntu) 2.34) #44~20.04.1-Ubuntu SMP Thu Mar 24 16:43:35 UTC 2022 (Ubuntu 5.13.0-39.44~20.04.1-generic 5.13.19)
-```
+<img width="1003" height="197" alt="image" src="https://github.com/user-attachments/assets/ef2d3a6b-cf27-4b5a-aaee-ad97e28e0f0c" />
 
 **Phân tích thông số kernel thu được:**
 
@@ -64,7 +54,6 @@ Offset	Banner
 - Số hiệu build chính xác: **`5.13.0-39.44~20.04.1`** (`SMP Thu Mar 24 16:43:35 UTC 2022`, kiến trúc `amd64`, trình biên dịch `gcc 9.4.0-1ubuntu1~20.04.1`).
 - Bản sao ở file offset `0x3a4c8cc8` có tiền tố `MESSAGE=Linux version ...` (nhật ký systemd/journal), còn các bản sao như `0x3e882b18` nằm trực tiếp trong vùng dữ liệu kernel; sự xuất hiện đồng nhất tại cả 7 vị trí khẳng định chắc chắn bản kernel đích là `5.13.0-39.44~20.04.1`.
 
-<img width="1003" height="197" alt="image" src="https://github.com/user-attachments/assets/ef2d3a6b-cf27-4b5a-aaee-ad97e28e0f0c" />
 
 
 ---
@@ -73,9 +62,6 @@ Offset	Banner
 
 **Vấn đề thực tế với kho `ddebs.ubuntu.com`:** Do kernel HWE 5.13 trên Ubuntu 20.04 đã cũ và hết vòng đời hỗ trợ, kho lưu trữ trực tiếp `ddebs.ubuntu.com` đã gỡ bỏ gói debug symbol tương ứng (trả về lỗi **HTTP 404**). Do đó cần tải gói `.ddeb` của phiên bản `linux-image-unsigned-5.13.0-39-generic-dbgsym` (kiến trúc `amd64`) từ trang lưu trữ bản dựng gốc trên **Launchpad**:
 
-```text
-https://launchpad.net/ubuntu/+source/linux-hwe-5.13/5.13.0-39.44~20.04.1
-```
 <img width="1003" height="178" alt="image" src="https://github.com/user-attachments/assets/0d95dae6-bb5d-40f3-b5e8-39e4e3f76bd4" />
 
 **Cơ chế dựng symbol table (trên Linux/WSL):**
@@ -130,16 +116,7 @@ vol3 -f .\memory.dmp linux.bash.Bash
 
 **Kết quả thực tế (exit code `0`, thời gian chạy `11s` khi đã có cache):**
 
-```text
-Volatility 3 Framework 2.28.2
-
-PID	Process	CommandTime	Command
-
-109633	bash	2022-04-10 05:49:10.000000 UTC	sudo rm ~/.bash_history
-109633	bash	2022-04-10 05:49:10.000000 UTC	chmod 755 avml 
-109633	bash	2022-04-10 05:49:10.000000 UTC	echo "aW5zZWNsYWJ7dzNsYzBtM190MF9tM20wcllfZjByM25zMWM1fQ==" > Un33dt0r3@dth1s.txt
-109633	bash	2022-04-10 05:49:18.000000 UTC	sudo ./avml memory.dmp
-```
+<img width="1003" height="241" alt="image" src="https://github.com/user-attachments/assets/51c36164-7821-4bf3-829e-606f4247fcfe" />
 
 **Phân tích dòng thời gian thao tác trên máy nạn nhân/thực hành:**
 
@@ -148,7 +125,6 @@ PID	Process	CommandTime	Command
 3. `05:49:10 UTC`: `echo "aW5zZWNsYWJ7dzNsYzBtM190MF9tM20wcllfZjByM25zMWM1fQ==" > Un33dt0r3@dth1s.txt` — ghi một chuỗi đã mã hóa Base64 vào tệp `Un33dt0r3@dth1s.txt`. Đây chính là **command chứa thông báo lạ** mà đề bài yêu cầu khôi phục.
 4. `05:49:18 UTC`: `sudo ./avml memory.dmp` — tạo chính ảnh bộ nhớ `memory.dmp` đang phân tích (thời điểm hoàn tất tệp trên đĩa là `4/10/2022 12:49:58 PM` theo giờ máy địa phương).
 
-<img width="1003" height="241" alt="image" src="https://github.com/user-attachments/assets/51c36164-7821-4bf3-829e-606f4247fcfe" />
 
 ---
 
@@ -169,16 +145,10 @@ print('re-encoded match:', base64.b64encode(raw).decode() == b64)
 
 **Kết quả thực tế (exit code `0`):**
 
-```text
-b64 len: 52
-decoded bytes: b'inseclab{w3lc0m3_t0_m3m0rY_f0r3ns1c5}'
-decoded utf-8: inseclab{w3lc0m3_t0_m3m0rY_f0r3ns1c5}
-re-encoded match: True
-```
+<img width="667" height="291" alt="image" src="https://github.com/user-attachments/assets/17a45e06-5791-41a7-9f5f-9135adf7c7fd" />
 
 > **Lưu ý kiểm tra chính tả flag:** Chữ `Y` trong `m3m0rY` là **chữ hoa** và cuối chuỗi `f0r3ns1c5` là **số `5`**. Phép mã hóa ngược lại (`base64.b64encode`) cho ra đúng chuỗi gốc (`re-encoded match: True`).
 
-<img width="667" height="291" alt="image" src="https://github.com/user-attachments/assets/17a45e06-5791-41a7-9f5f-9135adf7c7fd" />
 
 ---
 
