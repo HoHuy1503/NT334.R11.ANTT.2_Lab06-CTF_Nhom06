@@ -1,4 +1,4 @@
-<img width="1109" height="488" alt="image" src="https://github.com/user-attachments/assets/6bfc0bf3-63d5-4bcb-99b0-1e730e7130ea" />### b) Vòng xoay nhân phẩm (`vongquaynhanpham.apk`)
+### b) Vòng xoay nhân phẩm (`vongquaynhanpham.apk`)
 
 #### 1. Thông tin bài toán, mục tiêu và công cụ
 
