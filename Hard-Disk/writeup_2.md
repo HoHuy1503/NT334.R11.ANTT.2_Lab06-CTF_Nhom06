@@ -1,4 +1,4 @@
-<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/4ed3407a-73b1-4150-8e69-b3d4aaa5a62d" />## 2. Hard Disk (`task3.kdbx`, `image.001`)
+## 2. Hard Disk (`task3.kdbx`, `image.001`)
 
 ### 1. Thông tin bài toán, metadata và công cụ
 
