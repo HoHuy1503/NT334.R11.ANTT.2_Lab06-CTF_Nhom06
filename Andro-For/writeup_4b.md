@@ -1,4 +1,4 @@
-### b) Vòng xoay nhân phẩm (`vongquaynhanpham.apk`)
+<img width="1109" height="488" alt="image" src="https://github.com/user-attachments/assets/6bfc0bf3-63d5-4bcb-99b0-1e730e7130ea" />### b) Vòng xoay nhân phẩm (`vongquaynhanpham.apk`)
 
 #### 1. Thông tin bài toán, mục tiêu và công cụ
 
@@ -20,18 +20,6 @@
 - **Python `3.14.3`** (kèm `pycryptodome 3.23.0`) — kiểm tra cấu trúc ZIP/APK, phân tích `AndroidManifest.xml` (AXML), `resources.arsc`, `classes.dex` và thực thi script giải mã AES-128-CBC / kiểm chứng SHA-256.
 - **GNU Binutils (`readelf`, `objdump`)** — phân tích header/section/symbol ELF và disassemble `lib/x86_64/libspin.so` (có thể thay thế hoặc đối chiếu trực quan bằng **JADX / APKTool** cho tầng Java và **Ghidra / IDA / Cutter** cho tầng native khi chụp ảnh minh họa).
 
-> **Cấu trúc tệp APK thực tế (`vongquaynhanpham.apk`):**
->
-> | Tệp bên trong APK | Kích thước giải nén | Kích thước nén | Phương thức | CRC32 | SHA-256 |
-> |---|---:|---:|---:|---|---|
-> | `AndroidManifest.xml` | `2,012` B | `763` B | Deflate (8) | `0x89c9b001` | `4d1bfc24db934cfd005a9b7953b3a4f4ed5b015461e32131d91ab5fe2adbbb25` |
-> | `resources.arsc` | `1,040` B | `1,040` B | Store (0) | `0x0868133c` | `5e7bbf1a9951a80da05982ae9ed529fb60d8c897232df457c477b9e7f876469b` |
-> | `classes.dex` | `8,256` B | `4,299` B | Deflate (8) | `0xaffa4a7a` | `4f39a492a2ae17a2d324b6168323ba27d2e0188c61b0af1ab2a354426962471a` |
-> | `lib/arm64-v8a/libspin.so` | `4,912` B | `2,742` B | Deflate (8) | `0xa2e650e6` | `135e5366ad37970e829e3f5708e545657c20819ddf9a8cab4b810e48094a1057` |
-> | `lib/x86_64/libspin.so` | `5,208` B | `2,889` B | Deflate (8) | `0x9499b5ca` | `c89a8d88a0aab5f5b9035812aeb3d03fde4a5889d34fe60e0db832b18f2a7751` |
-> | `META-INF/ANDROIDD.SF` | `601` B | `402` B | Deflate (8) | `0x2b1b273a` | `e1bb6b0199d6b5ef8b150451ebe455846d76ca2ec3cdf145e7a9d667549325b1` |
-> | `META-INF/ANDROIDD.RSA` | `1,328` B | `1,068` B | Deflate (8) | `0x23062bc0` | `3fb871b4df90fae35adb2e2236b64c47b9c8869315f2826e7221edfeb65bd645` |
-> | `META-INF/MANIFEST.MF` | `474` B | `318` B | Deflate (8) | `0xd5c4b06c` | `ba06e8fa4418fc41898faebc80ab88e3fd7e0037b276bce3ef0c112a6369fab9` |
 
 ---
 
@@ -40,6 +28,8 @@
 ##### Bước 1: Kiểm tra `AndroidManifest.xml` và tài nguyên `resources.arsc` (phát hiện Flag giả #1)
 
 Phân tích `AndroidManifest.xml` (định dạng nhị phân AXML) cho thấy ứng dụng chỉ có duy nhất một Activity là `vn.uit.vongquay.MainActivity` (`exported=true`, `allowBackup=false`, `extractNativeLibs=true`, `screenOrientation=1`, action `MAIN` / category `LAUNCHER`).
+
+<img width="1919" height="786" alt="image" src="https://github.com/user-attachments/assets/bf77cf64-a995-4a12-8011-6f667cbeca4e" />
 
 Tiếp theo, trích xuất toàn bộ bảng chuỗi trong `resources.arsc` (gói `vn.uit.vongquay`, package ID `0x7f`, 7 tài nguyên kiểu `string`):
 
@@ -53,13 +43,13 @@ Tiếp theo, trích xuất toàn bộ bảng chuỗi trong `resources.arsc` (gó
 | `0x7f010005` | `@string/payload` | `0x3f0` | `Jv/mDCNwMj6OFRX+oN58OKS+QetHlYesRYs7ifn7jZ8=` | **Ciphertext Base64 thật** (dài 44 ký tự, giải mã ra `32` byte) |
 | `0x7f010006` | `@string/rule` | `0x400` | `Quay ra 7-7-7 %1$d lần liên tiếp để nhận flag!` | Luật chơi hiển thị trên màn hình |
 
+<img width="1919" height="492" alt="image" src="https://github.com/user-attachments/assets/7549422e-8c64-4dd8-963a-20d560f61633" />
+
 **Loại bỏ Flag giả #1:** Chuỗi `@string/flag` = `inseclab{d0_y0u_r34lly_th1nk_s0}` có mã băm SHA-256 là `4864d4fc67309c02b16837a6e334c62f904d6be6f70102f38e0c2bb94e9400ce`, **không khớp** với mã băm đề bài cung cấp (`f96568326dc7772b56b215ed20f278d0e72535b2344e44c07ca7daabc3a02b80`). Trong khi đó `@string/payload` giải mã Base64 cho đúng `32` byte (bội số của 16 byte — kích thước 2 khối AES):
 
 ```text
 26ffe60c2370323e8e1515fea0de7c38 a4be41eb479587ac458b3b89f9fb8d9f
 ```
-
-> **[CHỤP ẢNH #4b-1]:** Chụp cửa sổ terminal hoặc JADX (`Resources → resources.arsc → res/values/strings.xml`) hiển thị rõ chuỗi giả `@string/flag = inseclab{d0_y0u_r34lly_th1nk_s0}` và chuỗi thật `@string/payload = Jv/mDCNwMj6OFRX+oN58OKS+QetHlYesRYs7ifn7jZ8=`.
 
 ---
 
@@ -77,9 +67,9 @@ Chi tiết 3 kiểm tra trong `vn.uit.vongquay.Guard` (theo đúng thứ tự g�
 | `isEmulator()` | `0xaf4` | Kiểm tra `Build.FINGERPRINT` (`startsWith("generic")`, `contains("emulator")`, `contains("sdk_gphone")`), `Build.MODEL` (`contains("Emulator")`, `contains("Android SDK built for")`), `Build.HARDWARE` (`contains("goldfish")`, `contains("ranchu")`). | `"Phát hiện máy ảo."` |
 | `isDebuggable(Context)` | `0xac8` | Kiểm tra `(context.getApplicationInfo().flags & 2) != 0` (`ApplicationInfo.FLAG_DEBUGGABLE = 0x2`). | `"Ứng dụng đang ở chế độ debug."` |
 
-> **Nhận xét:** Cơ chế `Guard` chỉ gây trở ngại nếu chạy ứng dụng trực tiếp trên máy ảo Android, thiết bị đã root hoặc bản build bật debug. Khi phân tích tĩnh (đọc mã Java/DEX và disassemble thư viện `.so`), toàn bộ lớp bảo vệ này hoàn toàn không cản trở việc khôi phục flag.
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/97ef2066-cc69-47da-b889-2b45bb784e95" />
 
-> **[CHỤP ẢNH #4b-2]:** Chụp mã nguồn `vn.uit.vongquay.Guard` (trong JADX hoặc kết quả dump DEX) hiển thị rõ mảng `SU_PATHS` gồm 8 đường dẫn và 3 hàm `isRooted()`, `isEmulator()`, `isDebuggable(Context)`.
+> **Nhận xét:** Cơ chế `Guard` chỉ gây trở ngại nếu chạy ứng dụng trực tiếp trên máy ảo Android, thiết bị đã root hoặc bản build bật debug. Khi phân tích tĩnh (đọc mã Java/DEX và disassemble thư viện `.so`), toàn bộ lớp bảo vệ này hoàn toàn không cản trở việc khôi phục flag.
 
 ---
 
@@ -96,6 +86,7 @@ public final class Native {
     public static native String getFlag();
 }
 ```
+<img width="1919" height="585" alt="image" src="https://github.com/user-attachments/assets/a8c16bb4-2bb8-4a20-805e-3727d113e0d1" />
 
 Lớp `vn.uit.vongquay.MainActivity` (hằng số tĩnh `TARGET = 10`, xác nhận qua `static_values` của lớp là `int:10 (0xa)`):
 
@@ -112,19 +103,21 @@ Lớp `vn.uit.vongquay.MainActivity` (hằng số tĩnh `TARGET = 10`, xác nh�
    - Đọc chuỗi Base64 `@string/payload` (`0x7f010005`).
    - Gọi `Native.decrypt(payload, iv)` và hiển thị chuỗi trả về trong `AlertDialog` tiêu đề `"JACKPOT!"` (nút `"OK"`). Nếu phát sinh ngoại lệ sẽ hiển thị `"Error: " + e.getMessage()`.
 
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/1118051c-3ec2-48c7-bb98-399804717235" />
+
 Giá trị IV được tính trực tiếp từ tầng Java:
 
 ```text
 IV = MD5("777#10") = 7b8834245bb66c64a0b08ec9313af538  (16 byte)
 ```
 
-> **[CHỤP ẢNH #4b-3]:** Chụp mã nguồn `vn.uit.vongquay.MainActivity` (phương thức `onSpin()` và `showReward(String)`) cùng `vn.uit.vongquay.Native` (trong JADX hoặc kết quả dump DEX), làm nổi bật `TARGET = 10`, chuỗi `"777#" + streak`, thuật toán `MD5`, và lời gọi `Native.decrypt(getString(0x7f010005), iv)`.
-
 ---
 
 ##### Bước 4: Phân tích tầng Native — `lib/x86_64/libspin.so`
 
 Trích xuất `lib/x86_64/libspin.so` (`5,208` byte, ELF64 shared object cho x86-64, Build ID `5332f6fecf3fac67`, biên dịch bởi `Ubuntu clang version 18.1.3` / `Ubuntu LLD 18.1.3`) ra tệp tạm rồi phân tích bằng `readelf` và `objdump`. *(Kiểm tra chéo trên `lib/arm64-v8a/libspin.so` cũng xác nhận cùng chứa flag giả #2 tại `0x332` và cùng 16 byte khóa đã làm rối tại `0x354`.)*
+
+<img width="1511" height="48" alt="image" src="https://github.com/user-attachments/assets/33b4e638-1602-4045-94cd-f20fcb193a87" />
 
 **Các symbol export trong `.dynsym`:**
 
@@ -144,6 +137,7 @@ Trích xuất `lib/x86_64/libspin.so` (`5,208` byte, ELF64 shared object cho x86
  ...  (256 byte AES forward S-box chuẩn FIPS-197 tại 0x370..0x46f)
  0470 8d010204 08102040 801b36             ...... @..6
 ```
+<img width="901" height="525" alt="image" src="https://github.com/user-attachments/assets/444fb95d-e969-46d7-9469-8d973482a0df" />
 
 - **`.rodata:0x330`:** `"?"` — chuỗi lỗi mặc định mà `Native.decrypt` trả về qua `NewStringUTF` khi dữ liệu/IV/padding không hợp lệ hoặc ký tự không in được.
 - **`.rodata:0x332`:** **`"inseclab{qu4y_t13p_d1_b4n_0i_l0l}"`** — **Flag giả #2 (decoy)** được trả về bởi `Java_vn_uit_vongquay_Native_getFlag`.
@@ -160,6 +154,7 @@ Trích xuất `lib/x86_64/libspin.so` (`5,208` byte, ELF64 shared object cho x86
     4faa: lea    rsi, [rip-0x4c7f]             ; # 0x332: "inseclab{qu4y_t13p_d1_b4n_0i_l0l}"
     4fb1: jmp    rax                           ; return env->NewStringUTF(...)
 ```
+<img width="1424" height="569" alt="image" src="https://github.com/user-attachments/assets/a50d3fbb-e995-433d-b3bc-ba1ed24e44ba" />
 
 Hàm chỉ gọi `env->NewStringUTF("inseclab{qu4y_t13p_d1_b4n_0i_l0l}")`. Mã băm SHA-256 của chuỗi này là `141e794eac483d894e8f719caa2d5434dbc78e04683ee9a271cbe4d81aa9a4c0`, **không khớp** mã băm đề bài.
 
@@ -181,6 +176,7 @@ Hàm nội bộ tại `0x4f70` nhận con trỏ buffer đầu ra qua `rdi`, đ�
     4f98: jne    4f80
     4f9a: ret
 ```
+<img width="1278" height="432" alt="image" src="https://github.com/user-attachments/assets/53c3f759-e572-452b-af1f-da31384db257" />
 
 Công thức tương đương: `key[i] = raw_key[i] ^ ((i * 0x1d) & 0xff) ^ 0xc3`.
 
@@ -198,21 +194,28 @@ Tính từng byte cho thấy khóa giải mã AES-128 là chuỗi ASCII **`R3v3r
 Đọc toàn bộ luồng thực thi từ `0x44d0` đến `0x4f62`, hàm triển khai tự viết **AES-128-CBC** hoàn chỉnh kèm **Base64 decode** và **PKCS#7 unpadding**:
 
 1. **Kiểm tra tham số đầu vào (`0x44d0..0x4512`):** kiểm tra `payload != NULL`, `iv != NULL`, gọi `GetArrayLength(env, iv)` (`[rax+0x558]`) bắt buộc bằng **`0x10` (16 byte)**.
+<img width="1109" height="488" alt="image" src="https://github.com/user-attachments/assets/e0c23899-e2dc-4b5c-a55b-8cffa61f2661" />
+
 2. **Giải mã Base64 (`0x451a..0x467b`):** lấy chuỗi UTF-8 qua `GetStringUTFChars` (`[rax+0x548]`), giải mã theo bảng chữ cái Base64 chuẩn (`A-Z`, `a-z`, `0-9`, `+`, `/`; bỏ qua ký tự ngoài bảng như `=`) vào buffer BSS tại `0xd060` (giới hạn ghi tối đa `511` byte), gọi `ReleaseStringUTFChars` (`[rcx+0x550]`). Kiểm tra độ dài sau giải mã `> 0` và là bội số của 16 (`and ecx, 0xf; jne`).
+<img width="716" height="1068" alt="image" src="https://github.com/user-attachments/assets/b20cac85-3a57-4c57-969f-60086f4f4d08" />
+
 3. **Sao chép IV và sinh khóa (`0x4681..0x46a8`):** gọi `GetByteArrayRegion(env, iv, 0, 16, rsp+0x80)` (`[rax+0x640]`), sau đó gọi hàm `0x4f70(rsp+0x60)` để khôi phục khóa 16 byte **`R3v3rs3_N4t1v3!!`**.
+<img width="1075" height="236" alt="image" src="https://github.com/user-attachments/assets/56be0123-0bc9-41a7-a0b2-16ea26851cb2" />
+
 4. **Khởi tạo bảng nghịch đảo và mở rộng khóa (`0x46ad..0x47b7`):** dựng bảng `inv_sbox` 256 byte tại `0xd260` từ `sbox` tại `.rodata:0x370`, sau đó chạy AES-128 KeyExpansion sinh `44` từ (11 round key = `176` byte) tại `0xd360` với bảng `rcon` tại `.rodata:0x470`.
+<img width="1242" height="1026" alt="image" src="https://github.com/user-attachments/assets/8daacd70-d79d-4533-a98f-ce143ead36ce" />
+
 5. **Giải mã AES-128-CBC (`0x47bd..0x4df8`):** khởi tạo `prev = IV` tại `[rsp+0x10]`. Với từng khối 16 byte trong `0xd060`:
    - Lưu khối ciphertext hiện tại vào `[rsp+0x70]`.
    - Thực hiện `AddRoundKey` với round key 10 (`0xd400`), lặp 10 vòng nghịch đảo (`rdi = 9` về `0`): `InvShiftRows` (`0x4860`) → `InvSubBytes` (`0x48f0`) → `AddRoundKey` (`0x4910`) → `InvMixColumns` trên $GF(2^8)$ với đa thức `0x1b` và hệ số `0x0e, 0x0b, 0x0d, 0x09` cho 9 vòng đầu (`0x4930..0x4d92`).
    - XOR khối kết quả với `prev` (`[rsp+0x10]`), rồi cập nhật `prev` bằng khối ciphertext vừa lưu (`0x4dd0..0x4ded`).
+<img width="1144" height="1158" alt="image" src="https://github.com/user-attachments/assets/a1055d9f-61f1-488a-9db1-265502f67a05" />
+
 6. **Gỡ đệm PKCS#7, xóa khóa trên stack và kiểm tra ASCII in được (`0x4dfe..0x4f62`):**
    - Kiểm tra byte đệm cuối `pad` thuộc `[1..16]` và toàn bộ `pad` byte cuối cùng đều bằng `pad`; ngược lại trả về `"?"`.
    - Cắt chuỗi tại `len - pad` (ghi byte `\x00`) và xóa sạch 16 byte khóa trên stack `[rsp+0x60..0x6f]` (`0x4ee0..0x4eec`).
    - Xác thực mọi byte bản rõ đều là ký tự ASCII in được trong khoảng `0x20..0x7e` (`(c + 0x81) & 0xff >= 0xa1`, tại `0x4efc..0x4f2f`); nếu hợp lệ thì trả về qua `NewStringUTF`.
-
-> **[CHỤP ẢNH #4b-4]:** Chụp cửa sổ Ghidra (hoặc terminal chạy `objdump`) hiển thị `Java_vn_uit_vongquay_Native_getFlag` (`0x4fa0`), dữ liệu `.rodata` tại `0x330..0x370` (thấy cả flag giả #2 và 16 byte khóa `91ed8fa7...`), và hàm tạo khóa `0x4f70` với phép `xor sil, al` / `xor sil, 0xc3` / `add al, 0x1d`.
-
-> **[CHỤP ẢNH #4b-5]:** Chụp cửa sổ Ghidra (decompile `Java_vn_uit_vongquay_Native_decrypt`) hoặc `objdump` thể hiện các bước kiểm tra `GetArrayLength == 16`, dùng S-box/Rcon (`.rodata:0x370`, `0x470`), vòng lặp giải mã AES-128-CBC và bước gỡ đệm PKCS#7.
+<img width="750" height="1134" alt="image" src="https://github.com/user-attachments/assets/1493058f-5b94-4741-8555-cd6bb0afd754" />
 
 ---
 
@@ -269,9 +272,7 @@ SHA-256 : f96568326dc7772b56b215ed20f278d0e72535b2344e44c07ca7daabc3a02b80
 Match   : True
 ```
 
-*(Kiểm chứng lại trực tiếp tệp `caub.py` có sẵn trong thư mục `Andro-For/` cũng trả về exit code `0` với cùng kết quả `Key : R3v3rs3_N4t1v3!!`, `Flag: inseclab{n0_luck_ju5t_gh1dr4}`, `SHA-256: f96568326dc7772b56b215ed20f278d0e72535b2344e44c07ca7daabc3a02b80`.)*
-
-> **[CHỤP ẢNH #4b-6]:** Chụp cửa sổ terminal chạy script giải mã Python (`python caub.py`) cùng lệnh đối chiếu mã băm (`echo -n "inseclab{n0_luck_ju5t_gh1dr4}" | sha256sum`), thấy rõ `Key : R3v3rs3_N4t1v3!!`, `Flag: inseclab{n0_luck_ju5t_gh1dr4}` và SHA-256 trùng khớp `f96568326dc7772b56b215ed20f278d0e72535b2344e44c07ca7daabc3a02b80`.
+<img width="712" height="214" alt="image" src="https://github.com/user-attachments/assets/9702f12a-a6f0-4837-afb3-fb1bbb52db85" />
 
 ---
 
@@ -288,14 +289,3 @@ Match   : True
 - **Flag (4b):** **`inseclab{n0_luck_ju5t_gh1dr4}`**
 
 ---
-
-#### 4. Checklist ảnh chụp cho bài 4b
-
-| Mã ảnh | Bắt buộc | Nội dung cần thấy rõ trong ảnh |
-|---|:---:|---|
-| **#4b-1** | Có | `resources.arsc` / `strings.xml` hiển thị `@string/flag` (flag giả #1 `inseclab{d0_y0u_r34lly_th1nk_s0}`) và `@string/payload` (`Jv/mDCNwMj6OFRX+oN58OKS+QetHlYesRYs7ifn7jZ8=`). |
-| **#4b-2** | Có | Mã lớp `vn.uit.vongquay.Guard` thể hiện `SU_PATHS` (8 đường dẫn) và 3 kiểm tra `isRooted()`, `isEmulator()`, `isDebuggable(Context)`. |
-| **#4b-3** | Có | Mã lớp `MainActivity` (`onSpin`, `showReward`, `TARGET = 10`, `MD5("777#" + streak)`) và `Native` (`loadLibrary("spin")`, `decrypt`, `getFlag`). |
-| **#4b-4** | Có | Disassembly/decompile `libspin.so`: `Native_getFlag` trả về flag giả #2 (`.rodata:0x332`), bảng `.rodata:0x360` (`91ed8fa7...`), và hàm `0x4f70` (`xor` với `(i * 0x1d) & 0xff` và `0xc3`). |
-| **#4b-5** | Khuyến nghị | Disassembly/decompile `Native_decrypt` (`0x44d0`): kiểm tra độ dài IV = 16, S-box/Rcon (`.rodata:0x370`, `0x470`), AES-128-CBC và gỡ đệm PKCS#7. |
-| **#4b-6** | Có | Kết quả chạy script Python giải mã (`caub.py`) và kiểm chứng `sha256sum` trùng khớp `f96568326dc7772b56b215ed20f278d0e72535b2344e44c07ca7daabc3a02b80` → `inseclab{n0_luck_ju5t_gh1dr4}`. |
