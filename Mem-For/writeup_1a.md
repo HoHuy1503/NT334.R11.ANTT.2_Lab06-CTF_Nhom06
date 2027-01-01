@@ -64,7 +64,8 @@ Offset	Banner
 - Số hiệu build chính xác: **`5.13.0-39.44~20.04.1`** (`SMP Thu Mar 24 16:43:35 UTC 2022`, kiến trúc `amd64`, trình biên dịch `gcc 9.4.0-1ubuntu1~20.04.1`).
 - Bản sao ở file offset `0x3a4c8cc8` có tiền tố `MESSAGE=Linux version ...` (nhật ký systemd/journal), còn các bản sao như `0x3e882b18` nằm trực tiếp trong vùng dữ liệu kernel; sự xuất hiện đồng nhất tại cả 7 vị trí khẳng định chắc chắn bản kernel đích là `5.13.0-39.44~20.04.1`.
 
-> **[CHỤP ẢNH #1a-1]:** Chụp cửa sổ PowerShell hiển thị lệnh `vol3 -f .\memory.dmp banners.Banners` và bảng kết quả gồm 7 offset (`0x3a52bc88` đến `0x79d00008`), làm nổi bật chuỗi `Linux version 5.13.0-39-generic`, `#44~20.04.1-Ubuntu` và `Ubuntu 5.13.0-39.44~20.04.1-generic`.
+<img width="1003" height="197" alt="image" src="https://github.com/user-attachments/assets/ef2d3a6b-cf27-4b5a-aaee-ad97e28e0f0c" />
+
 
 ---
 
@@ -110,9 +111,10 @@ Copy-Item .\ubuntu-5.13.0-39-generic.json.xz C:\Python314\Lib\site-packages\vola
 | SHA-256 của `vmlinux` nguồn | `cef9821bf17af85fb719a37caef001ecdb7bf93b89cf36f86bbe13e4d775d094` |
 | Thống kê nội dung | `192,721` symbols · `11,836` user types · `19` base types |
 
-> **Ghi chú vận hành Volatility 3:** Ở lần chạy đầu tiên sau khi thêm tệp `.json.xz` mới vào thư mục symbols, Volatility 3 sẽ quét và cập nhật cache cho toàn bộ 115 tệp symbol (`Updating caches for 115 files...`) mất khoảng 20–60 giây. Các lần chạy tiếp theo sẽ tái sử dụng cache và chỉ mất khoảng 10–15 giây. Ngoài ra nên chạy các lệnh `vol3` tuần tự (hoặc thêm `--parallelism off`) để tránh tranh chấp khi cập nhật `identifier.cache` và `valid_isf.hashcache`.
+<img width="1003" height="178" alt="image" src="https://github.com/user-attachments/assets/0d95dae6-bb5d-40f3-b5e8-39e4e3f76bd4" />
+<img width="1003" height="398" alt="image" src="https://github.com/user-attachments/assets/081fb2ac-0ae1-48aa-84fa-aa0137b4dcf0" />
+<img width="1003" height="131" alt="image" src="https://github.com/user-attachments/assets/d419d3f4-f795-479f-b9f4-b2395e111182" />
 
-> **[CHỤP ẢNH #1a-2]:** Chụp 1–2 ảnh thể hiện: (a) trang Launchpad `linux-hwe-5.13 / 5.13.0-39.44~20.04.1` (hoặc terminal thực hiện `dpkg-deb -x` và `dwarf2json linux --elf ... | xz -c > ubuntu-5.13.0-39-generic.json.xz`); (b) thư mục `C:\Python314\Lib\site-packages\volatility3\symbols\linux\` hiển thị rõ tệp `ubuntu-5.13.0-39-generic.json.xz` dung lượng `2,397,488` byte.
 
 ---
 
@@ -146,55 +148,11 @@ PID	Process	CommandTime	Command
 3. `05:49:10 UTC`: `echo "aW5zZWNsYWJ7dzNsYzBtM190MF9tM20wcllfZjByM25zMWM1fQ==" > Un33dt0r3@dth1s.txt` — ghi một chuỗi đã mã hóa Base64 vào tệp `Un33dt0r3@dth1s.txt`. Đây chính là **command chứa thông báo lạ** mà đề bài yêu cầu khôi phục.
 4. `05:49:18 UTC`: `sudo ./avml memory.dmp` — tạo chính ảnh bộ nhớ `memory.dmp` đang phân tích (thời điểm hoàn tất tệp trên đĩa là `4/10/2022 12:49:58 PM` theo giờ máy địa phương).
 
-> **[CHỤP ẢNH #1a-3]:** Chụp cửa sổ PowerShell hiển thị lệnh `vol3 -f .\memory.dmp linux.bash.Bash` và toàn bộ 4 dòng kết quả của PID `109633` (`bash`), đảm bảo thấy rõ dòng chứa chuỗi Base64 `aW5zZWNsYWJ7dzNsYzBtM190MF9tM20wcllfZjByM25zMWM1fQ==` và lệnh `sudo ./avml memory.dmp`.
+<img width="1003" height="241" alt="image" src="https://github.com/user-attachments/assets/51c36164-7821-4bf3-829e-606f4247fcfe" />
 
 ---
 
-##### Bước 4: Xác minh ngữ cảnh tiến trình (bổ sung chứng cứ)
-
-Để củng cố bối cảnh điều tra xung quanh tiến trình `bash` PID `109633`, chạy thêm `linux.pstree.PsTree`, `linux.psaux.PsAux` và `linux.envars.Envars`:
-
-```powershell
-vol3 -f .\memory.dmp linux.pstree.PsTree --pid 109626 109633
-vol3 -f .\memory.dmp linux.psaux.PsAux
-vol3 -f .\memory.dmp linux.envars.Envars --pid 109633
-```
-
-**Kết quả cây tiến trình và dòng lệnh đã xác minh:**
-
-```text
-OFFSET (V)	PID	TID	PPID	COMM
-0x8f17f5656100	109626	109626	4003	gnome-terminal-
-* 0x8f17e4cf6100	109633	109633	109626	bash
-```
-
-```text
-PID	PPID	COMM	ARGS
-109626	4003	gnome-terminal-	/usr/libexec/gnome-terminal-server
-109633	109626	bash	bash
-109640	109633	sudo	sudo ./avml memory.dmp
-109641	109640	avml	./avml memory.dmp
-```
-
-**Các biến môi trường chính của PID `109633` (`linux.envars.Envars`):**
-
-| Biến môi trường | Giá trị |
-|---|---|
-| `USER` / `LOGNAME` / `USERNAME` | `uit-inseclab` |
-| `HOME` | `/home/uit-inseclab` |
-| `PWD` | `/home/uit-inseclab/Downloads` |
-| `SHELL` | `/bin/bash` |
-| `DESKTOP_SESSION` | `ubuntu` |
-| `XDG_CURRENT_DESKTOP` | `ubuntu:GNOME` |
-| `DISPLAY` | `:0` |
-
-Nhờ đó ta xác định được toàn bộ thao tác trên diễn ra trực tiếp trong cửa sổ `gnome-terminal-server` (PID `109626`) của người dùng `uit-inseclab` tại thư mục `/home/uit-inseclab/Downloads`, và tệp ảnh nhớ đang được tiến trình con `avml` (PID `109641`, gọi qua `sudo` PID `109640`) ghi ngay sau khi nhập lệnh chứa Base64.
-
-> **[CHỤP ẢNH #1a-4]:** *(Khuyến nghị, tùy chọn)* Chụp cửa sổ kết quả `linux.psaux.PsAux` / `linux.envars.Envars --pid 109633` thể hiện chuỗi tiến trình `gnome-terminal-` (`109626`) → `bash` (`109633`) → `sudo` (`109640`) → `avml` (`109641`) và người dùng `uit-inseclab`, thư mục làm việc `/home/uit-inseclab/Downloads`.
-
----
-
-##### Bước 5: Giải mã chuỗi Base64 và kiểm chứng flag
+##### Bước 4: Giải mã chuỗi Base64 và kiểm chứng flag
 
 Chuỗi `aW5zZWNsYWJ7dzNsYzBtM190MF9tM20wcllfZjByM25zMWM1fQ==` dài 52 ký tự, chỉ gồm bảng chữ cái Base64 chuẩn (`A-Z`, `a-z`, `0-9`, `=`) và kết thúc bằng 2 ký tự đệm `==` — dấu hiệu đặc trưng của mã hóa **Base64**. Giải mã bằng Python (hoặc `echo "..." | base64 -d` trên Linux):
 
@@ -220,7 +178,7 @@ re-encoded match: True
 
 > **Lưu ý kiểm tra chính tả flag:** Chữ `Y` trong `m3m0rY` là **chữ hoa** và cuối chuỗi `f0r3ns1c5` là **số `5`**. Phép mã hóa ngược lại (`base64.b64encode`) cho ra đúng chuỗi gốc (`re-encoded match: True`).
 
-> **[CHỤP ẢNH #1a-5]:** Chụp cửa sổ terminal chạy lệnh giải mã Base64 (`python` hoặc `base64 -d`), thấy rõ chuỗi đầu vào `aW5zZWNsYWJ7dzNsYzBtM190MF9tM20wcllfZjByM25zMWM1fQ==` và kết quả đầu ra `inseclab{w3lc0m3_t0_m3m0rY_f0r3ns1c5}`.
+<img width="667" height="291" alt="image" src="https://github.com/user-attachments/assets/17a45e06-5791-41a7-9f5f-9135adf7c7fd" />
 
 ---
 
