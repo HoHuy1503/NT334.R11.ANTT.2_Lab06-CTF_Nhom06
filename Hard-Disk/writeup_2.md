@@ -1,4 +1,4 @@
-## 2. Hard Disk (`task3.kdbx`, `image.001`)
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/4ed3407a-73b1-4150-8e69-b3d4aaa5a62d" />## 2. Hard Disk (`task3.kdbx`, `image.001`)
 
 ### 1. Thông tin bài toán, metadata và công cụ
 
@@ -34,7 +34,7 @@ Cả MD5 và SHA-1 tính lại độc lập trên `Hard-Disk/image.001` đều k
 **Công cụ sử dụng:**
 
 - **Python 3** (với các thư viện `hashlib`, `hmac`, `struct`, `gzip`, `base64`, `xml.etree.ElementTree`, và `pycryptodome` — `Crypto.Cipher.AES`, `Crypto.Cipher.ChaCha20`) để phân tích cấu trúc FAT16, trích xuất tệp đã xóa và giải mã trực tiếp `task3.kdbx`.
-- *(Tùy chọn GUI để minh họa báo cáo)* **FTK Imager** hoặc **Autopsy** để mở `image.001` và xuất tệp đã xóa, cùng **KeePass 2 / KeePassXC** để mở `task3.kdbx`.
+-  **FTK Imager** để mở `image.001` và xuất tệp đã xóa, cùng **KeePass 2** để mở `task3.kdbx`.
 
 ---
 
@@ -74,7 +74,7 @@ Kết quả đọc 512 byte đầu tiên (chữ ký boot `55 aa` tại offset `0
 >
 > `offset = 0x43000 + (cluster - 2) × 0x2000`
 
-> **[CHỤP ẢNH #2-1]:** Chụp cửa sổ terminal hiển thị kết quả tính hash (MD5/SHA-1/SHA-256) của `image.001`, `image.001.txt`, `task3.kdbx` đối chiếu khớp với `image.001.txt`, cùng bảng thông số BPB FAT16 của `image.001` (OEM `MSDOS5.0`, `FAT16`, cluster `8192` byte, `Root Dir 0x3f000`, `Data Area 0x43000`).
+<img width="845" height="992" alt="image" src="https://github.com/user-attachments/assets/e97e6231-f33d-477e-bbb4-2e75c61e9360" />
 
 ---
 
@@ -111,6 +111,7 @@ Trong thư mục `System Volume Information` (cluster `2`, offset `0x43000`) ch�
 ```text
 FAT1[0..29]: ['0:0xfff8', '1:0xffff', '2:0xffff', '3:0xffff', '4:0x0', '5:0x0', ..., '19:0x0']
 ```
+<img width="1682" height="1068" alt="image" src="https://github.com/user-attachments/assets/38acf9ab-4cc4-4875-a22d-83b91b21ccad" />
 
 Khi Windows xóa tệp `masterkey.png` trên FAT16, hệ điều hành chỉ:
 1. Ghi đè byte đầu của tên tệp thành `0xE5` trong `Root Directory`.
@@ -122,63 +123,20 @@ Do `masterkey.png` có kích thước `108,388` byte (`0x1a764`), tệp chiếm 
 #### 3.2. Cách thực hiện bằng GUI (FTK Imager / Autopsy)
 
 - **FTK Imager:** `File` → `Add Evidence Item...` → `Image File` → chọn `Hard-Disk\image.001` → mở nhánh `[root]` → thấy mục có dấu `X` đỏ `masterkey.png` (cluster `4`, `108,388` byte) → chuột phải chọn `Export Files...` để lưu ra ngoài.
-- **Autopsy:** Tạo case mới → `Add Data Source` → `Disk Image or VM File` → chọn `image.001` → duyệt `Data Sources` → `image.001` → thư mục gốc hoặc mục `Deleted Files` → chuột phải vào `masterkey.png` chọn `Extract File(s)`.
 
-#### 3.3. Cách tái hiện bằng Python và kiểm chứng tệp trích xuất
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/93fd4d6d-5054-47ef-acef-c0f3ced29d7e" />
 
-```python
-import hashlib, struct
 
-IMG_PATH = r'C:\HK5\NT334\Lab6-CTF\Hard-Disk\image.001'
-OUT_PNG  = 'masterkey.png'
-
-# Offset = DataArea (0x43000) + (cluster 4 - 2) * cluster_size (0x2000)
-CLUSTER_START = 4
-DATA_AREA_OFF = 0x43000
-CLUSTER_SIZE  = 8192
-FILE_SIZE     = 108388
-
-file_off = DATA_AREA_OFF + (CLUSTER_START - 2) * CLUSTER_SIZE  # 0x47000
-with open(IMG_PATH, 'rb') as f:
-    f.seek(file_off)
-    raw = f.read(FILE_SIZE)
-
-with open(OUT_PNG, 'wb') as out:
-    out.write(raw)
-
-print('header:', raw[:16].hex())
-print('tail:  ', raw[-16:].hex())
-print('IEND offset:', raw.find(b'IEND'), '(expected:', FILE_SIZE - 8, ')')
-print('MD5:   ', hashlib.md5(raw).hexdigest())
-print('SHA256:', hashlib.sha256(raw).hexdigest())
-```
-
-**Kết quả thực tế (exit code `0`):**
-
-```text
-masterkey.png header: 89504e470d0a1a0a0000000d49484452
-masterkey.png tail: 98e066c80000000049454e44ae426082
-masterkey.png SHA256: 7dc6592dc28b5464c5ee47fa792c4628b55c0f562b39a2006ce7531178b03b1e
-masterkey.png MD5: eeb961762481a85fa9f0a364a181e6de
-IEND offset inside extracted file: 108380 (expected: 108380 )
-Signature PNG hits: ['0x47000']
-```
-
-Chunk kết thúc `IEND` cùng CRC `ae 42 60 82` nằm chính xác ở cuối tệp (`108380 + 8 = 108388` byte), xác nhận `masterkey.png` được khôi phục nguyên vẹn 100%, không bị ghi đè hay phân mảnh.
-
-> **[CHỤP ẢNH #2-2]:** Chụp 2 ảnh (hoặc 1 ảnh ghép): (a) cửa sổ FTK Imager/Autopsy hiển thị tệp đã xóa `masterkey.png` (kích thước `108,388` byte, cluster `4`) trong `image.001`; (b) kết quả script Python trích xuất từ offset `0x47000`, thấy rõ magic PNG `89504e470d0a1a0a`, `IEND` tại offset `108380` và hash của tệp.
-
-#### 3.4. Nội dung khôi phục được từ `masterkey.png`
+#### 3.3. Nội dung khôi phục được từ `masterkey.png`
 
 Khi mở tệp ảnh `masterkey.png`, đây là ảnh chụp màn hình cửa sổ **Notepad** (thời điểm trên thanh taskbar: `12:25 PM 9/22/2024`, khoảng 1 phút trước khi tệp được ghi và xóa ở `12:26:10`) chứa mật khẩu chính của cơ sở dữ liệu KeePass:
 
 ```text
 Keepass Master Key: 1CfRrATMerPUFAYJDypCtv23S0zBI7
 ```
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/5e6b2509-61fa-4d18-9d7b-2c7e7564971b" />
 
 *(Độ dài 30 ký tự; ký tự gần cuối là chữ số `0` trong `S0z`, chữ `I` hoa trong `BI7`.)*
-
-> **[CHỤP ẢNH #2-3]:** Chụp hình ảnh nội dung của `masterkey.png` vừa khôi phục được, thấy rõ dòng văn bản `Keepass Master Key: 1CfRrATMerPUFAYJDypCtv23S0zBI7` trên cửa sổ Notepad.
 
 ---
 
@@ -204,146 +162,18 @@ Phân tích 207 byte đầu (`0x0..0xcf`) của `task3.kdbx`:
 
 > **Lưu ý kiểm tra:** Đã thử dùng chính tệp `masterkey.png` làm **keyfile** (không kèm mật khẩu và kèm mật khẩu rỗng) và đều không khớp HMAC header — khẳng định cơ sở dữ liệu `task3.kdbx` chỉ dùng **mật khẩu** đọc từ ảnh (`1CfRrATMerPUFAYJDypCtv23S0zBI7`).
 
-#### 4.2. Script Python giải mã thực tế `task3.kdbx`
 
-```python
-import base64
-import gzip
-import hashlib
-import hmac
-import struct
-import xml.etree.ElementTree as ET
-from Crypto.Cipher import AES, ChaCha20
+#### 4.2. Mở `task3.kdbx` bằng **KeePass 2**
 
-KDBX = r'C:\HK5\NT334\Lab6-CTF\Hard-Disk\task3.kdbx'
-PASSWORD = '1CfRrATMerPUFAYJDypCtv23S0zBI7'
+Sử dụng mật khẩu đã tìm được từ file đã bị xóa để mở `task3.kdbx`:
 
-with open(KDBX, 'rb') as f:
-    data = f.read()
+<img width="466" height="257" alt="image" src="https://github.com/user-attachments/assets/af879a47-c8c2-4f4b-acd4-cc21cb32e052" />
 
-# 1. Parse outer header
-off = 12
-fields = {}
-while True:
-    fid = data[off]
-    flen = struct.unpack_from('<I', data, off + 1)[0]
-    fields[fid] = data[off + 5:off + 5 + flen]
-    off += 5 + flen
-    if fid == 0:
-        break
+Đọc giá trị của flag có trong Recycle Bin:
 
-header_bytes = data[:off]
-header_sha256_expected = data[off:off + 32]
-header_hmac_expected   = data[off + 32:off + 64]
-payload_start = off + 64
-assert hashlib.sha256(header_bytes).digest() == header_sha256_expected
+<img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/54ca798b-c68f-4f2e-a809-5e902d9257b2" />
 
-# 2. Parse KDF VariantDictionary (AES-KDF)
-kdf_raw = fields[11]
-kdf_params = {}
-p = 2
-while p < len(kdf_raw):
-    vtype = kdf_raw[p]; p += 1
-    if vtype == 0:
-        break
-    klen = struct.unpack_from('<I', kdf_raw, p)[0]; p += 4
-    kname = kdf_raw[p:p + klen].decode(); p += klen
-    vlen = struct.unpack_from('<I', kdf_raw, p)[0]; p += 4
-    vraw = kdf_raw[p:p + vlen]; p += vlen
-    kdf_params[kname] = struct.unpack('<Q', vraw)[0] if vtype == 0x05 else vraw
-
-# 3. Derive composite key -> transformed key -> master key & HMAC key
-pwd_hash = hashlib.sha256(PASSWORD.encode('utf-8')).digest()
-composite_key = hashlib.sha256(pwd_hash).digest()
-
-aes_ecb = AES.new(kdf_params['S'], AES.MODE_ECB)
-left, right = composite_key[:16], composite_key[16:]
-for _ in range(kdf_params['R']):
-    left = aes_ecb.encrypt(left)
-    right = aes_ecb.encrypt(right)
-transformed_key = hashlib.sha256(left + right).digest()
-
-master_key = hashlib.sha256(fields[4] + transformed_key).digest()
-hmac_key_64 = hashlib.sha512(fields[4] + transformed_key + b'\x01').digest()
-header_hmac_key = hashlib.sha512(struct.pack('<Q', 0xFFFFFFFFFFFFFFFF) + hmac_key_64).digest()
-assert hmac.new(header_hmac_key, header_bytes, hashlib.sha256).digest() == header_hmac_expected
-print('HEADER HMAC VERIFIED!')
-
-# 4. Read & verify HMAC-block-stream
-pos, blocks, idx = payload_start, [], 0
-while True:
-    b_hmac = data[pos:pos + 32]; pos += 32
-    b_len = struct.unpack_from('<I', data, pos)[0]; pos += 4
-    b_data = data[pos:pos + b_len]; pos += b_len
-    block_key = hashlib.sha512(struct.pack('<Q', idx) + hmac_key_64).digest()
-    calc = hmac.new(block_key, struct.pack('<QI', idx, b_len) + b_data, hashlib.sha256).digest()
-    assert calc == b_hmac
-    print(f'Block {idx}: len={b_len} bytes, HMAC OK')
-    if b_len == 0:
-        break
-    blocks.append(b_data)
-    idx += 1
-
-# 5. Decrypt AES-256-CBC, unpad PKCS7, decompress GZip
-pt = AES.new(master_key, AES.MODE_CBC, fields[7]).decrypt(b''.join(blocks))
-pt = pt[:-pt[-1]]
-decompressed = gzip.decompress(pt)
-
-# 6. Parse inner header (ChaCha20 key for Protected values)
-ip, stream_key = 0, None
-while True:
-    ifid = decompressed[ip]
-    iflen = struct.unpack_from('<I', decompressed, ip + 1)[0]
-    ifval = decompressed[ip + 5:ip + 5 + iflen]
-    ip += 5 + iflen
-    if ifid == 0:
-        break
-    if ifid == 2:
-        stream_key = ifval
-
-key_nonce = hashlib.sha512(stream_key).digest()
-sc = ChaCha20.new(key=key_nonce[:32], nonce=key_nonce[32:44])
-root = ET.fromstring(decompressed[ip:].decode('utf-8'))
-
-for entry in root.findall('.//Entry'):
-    kv = {}
-    for s in entry.findall('String'):
-        k = s.find('Key').text
-        v_el = s.find('Value')
-        v = v_el.text or ''
-        if v_el.attrib.get('Protected') == 'True' and v:
-            v = sc.decrypt(base64.b64decode(v)).decode('utf-8')
-        kv[k] = v
-    print('Entry:', kv)
-```
-
-#### 4.3. Kết quả chạy thực tế (exit code `0`)
-
-```text
-Testing password: '1CfRrATMerPUFAYJDypCtv23S0zBI7' (len=30) ...
-  >>> HEADER HMAC VERIFIED! Password is: '1CfRrATMerPUFAYJDypCtv23S0zBI7'
-  Block 0: len=2208 bytes, HMAC OK
-  Block 1: len=0 bytes, HMAC OK
-  InnerHeader StreamID: 3 (3=ChaCha20, 2=Salsa20)
-  InnerHeader StreamKey: c711ee36c0af01ab4efa14533d73f40828926df9647fa0dbb39f86fe14808f15e323f21e0e536c65bfbe522de7d0b26eb92860f55ffc74e9f633612eedf771f3
-  InnerHeader EndOfHeader at offset 83
-```
-
-**Cấu trúc nhóm và toàn bộ các mục (entries) bên trong `task3.kdbx`:**
-
-| Nhóm | Tiêu đề (`Title`) | `UserName` | `Password` *(đã giải mã ChaCha20)* | Thời gian tạo (UTC) | Thời gian sửa (UTC) |
-|---|---|---|---|---|---|
-| `task3` | **`FLAG`** | `d1l1th1um` | **`inseclab{735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636}`** | `2024-11-03 10:02:44` | `2024-11-03 10:03:31` |
-| `task3/Recycle Bin` | `Sample Entry` | `User Name` | `Password` | `2024-11-03 10:00:00` | `2024-11-03 10:00:00` |
-| `task3/Recycle Bin` | `Sample Entry #2` | `Michael321` | `12345` | `2024-11-03 10:00:00` | `2024-11-03 10:00:00` |
-| `task3/Recycle Bin` | `FLAG` | `d1l1th1um` | `inseclab{735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636}` | `2024-11-03 10:01:22` | `2024-11-03 10:02:16` |
-| `task3/Recycle Bin` | `FLAG` | `d1l1th1um` | `heNAHAU7cJMxhDrN194k` *(bản nháp/decoy cũ)* | `2024-11-03 10:02:29` | `2024-11-03 10:02:36` |
-
-*(Các nhóm `General`, `Windows`, `Network`, `Internet`, `eMail`, `Homebanking` đều trống; `DeletedObjects count: 0`.)*
-
-> **[CHỤP ẢNH #2-4]:** Chụp cửa sổ terminal chạy script Python giải mã `task3.kdbx` với mật khẩu `1CfRrATMerPUFAYJDypCtv23S0zBI7`, thấy rõ `HEADER HMAC VERIFIED!`, `Block 0/1 HMAC OK`, và mục `FLAG` hiển thị chuỗi `inseclab{735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636}`.
-
-> **[CHỤP ẢNH #2-5]:** *(Khuyến nghị khi nộp báo cáo GUI)* Mở `Hard-Disk/task3.kdbx` bằng **KeePass 2** hoặc **KeePassXC** với mật khẩu `1CfRrATMerPUFAYJDypCtv23S0zBI7`, bấm hiện mật khẩu ở mục `FLAG` trong nhóm gốc `task3` để thấy rõ `UserName: d1l1th1um` và `Password: inseclab{735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636}`.
+Flag: inseclab{735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636}
 
 ---
 
@@ -362,6 +192,9 @@ hashcat -m 1400 -a 0 ~/sha256_2.txt ~/rockyou.txt --force
 735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636:goodluck
 ```
 
+<img width="860" height="481" alt="Screenshot 2027-01-01 172918" src="https://github.com/user-attachments/assets/75d8d292-7d3e-4f20-a13c-160ee9a39e16" />
+
+
 Kiểm chứng lại bằng Python:
 
 ```powershell
@@ -374,27 +207,19 @@ Output thực tế:
 735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636 True
 ```
 
+<img width="1555" height="67" alt="image" src="https://github.com/user-attachments/assets/cb1d3812-1712-469a-9412-2b014429644b" />
+
 Như vậy flag cuối cùng sau khi khôi phục chuỗi gốc là **`inseclab{goodluck}`**.
 
-> **[CHỤP ẢNH #2-6]:** Chụp cửa sổ WSL hiển thị kết quả `hashcat -m 1400` ra `735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636:goodluck` (và/hoặc lệnh Python kiểm chứng `hashlib.sha256(b'goodluck').hexdigest()`).
 
 ---
 
 ### 6. Kết luận
 
 - **Ảnh đĩa:** `Hard-Disk/image.001` là phân vùng **Logical FAT16** nguyên vẹn (MD5 và SHA-1 khớp `image.001.txt`).
-- **Tệp đã khôi phục:** `masterkey.png` tại cluster `4` (offset `0x47000`, `108,388` byte), chứa ảnh chụp Notepad với mật khẩu chính `1CfRrATMerPUFAYJDypCtv23S0zBI7`.
+- **Tệp đã khôi phục:** `masterkey.png` chứa ảnh chụp Notepad với mật khẩu chính `1CfRrATMerPUFAYJDypCtv23S0zBI7`.
 - **Cơ sở dữ liệu:** `task3.kdbx` (KDBX `4.0`, AES-256-CBC, AES-KDF `600,000` vòng, nén GZip, bảo vệ trường nhạy cảm bằng ChaCha20) đã được xác minh toàn vẹn HMAC và giải mã thành công, thu được dạng băm `inseclab{735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636}`.
 - **Khôi phục SHA-256:** `SHA-256("goodluck") = 735701f285cb9253fcff9649a0f7a09f27e5b5967030ded8baba4c5731683636`.
 - **Flag cuối cùng (Phần 2):** **`inseclab{goodluck}`**
 
 ---
-
-### Checklist ảnh chụp màn hình (Phần 2)
-
-- [ ] **`#2-1`**: Kết quả kiểm tra hash `image.001`, `image.001.txt`, `task3.kdbx` khớp với `image.001.txt` + bảng thông số BPB FAT16.
-- [ ] **`#2-2`**: Tệp đã xóa `masterkey.png` (cluster `4`, offset `0x47000`, `108,388` byte) trong FTK Imager/Autopsy và output Python xác nhận PNG hợp lệ (`IEND` ở `108380`).
-- [ ] **`#2-3`**: Nội dung ảnh `masterkey.png` hiển thị dòng `Keepass Master Key: 1CfRrATMerPUFAYJDypCtv23S0zBI7`.
-- [ ] **`#2-4`**: Output script Python giải mã `task3.kdbx` (`HEADER HMAC VERIFIED!`, `Block 0/1 HMAC OK`, entry `FLAG` đã giải mã).
-- [ ] **`#2-5`**: *(Tùy chọn)* Giao diện KeePass/KeePassXC mở `task3.kdbx` hiển thị rõ mục `FLAG` và chuỗi flag dạng băm.
-- [ ] **`#2-6`**: Kết quả đối chiếu SHA-256 (`735701f2...683636` → `goodluck`) và flag cuối **`inseclab{goodluck}`**.
