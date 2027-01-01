@@ -1,4 +1,4 @@
-# Writeup Lab 1 — Phần 1c: `DESKTOP-EU7F662-20240323-042734.dmp.zst`
+# c) `DESKTOP-EU7F662-20240323-042734.dmp.zst`
 
 ## 1. Đề bài, mục tiêu & công cụ
 
@@ -50,7 +50,7 @@ Kích thước chính xác sau giải nén:
 - `DESKTOP-EU7F662-20240323-042734.dmp.zst`: `886,563,871` bytes
 - `DESKTOP-EU7F662-20240323-042734.dmp`: `2,146,934,784` bytes (`2.00 GiB`)
 
-> **[CHỤP ẢNH #1c-1]:** Cửa sổ PowerShell hiển thị lệnh `zstd -l` / `zstd -d` và kết quả kiểm tra kích thước file `DESKTOP-EU7F662-20240323-042734.dmp` (`2,146,934,784` bytes).
+<img width="881" height="143" alt="image" src="https://github.com/user-attachments/assets/e39bfaba-ca44-4ecd-af8d-35f7374c1bca" />
 
 ---
 
@@ -61,6 +61,7 @@ Chạy `windows.info` để xác định thông tin bản chụp RAM:
 ```powershell
 vol3 -f .\DESKTOP-EU7F662-20240323-042734.dmp windows.info
 ```
+<img width="1225" height="542" alt="image" src="https://github.com/user-attachments/assets/fdcbfe29-ae75-4768-b9f5-62f56b5c6184" />
 
 Kết quả chính (đã kiểm chứng với `--offline` và symbol cache cục bộ):
 
@@ -86,6 +87,7 @@ Tiếp theo liệt kê cây tiến trình (kèm `Cmd` và `Path`) để kiểm t
 ```powershell
 vol3 -f .\DESKTOP-EU7F662-20240323-042734.dmp windows.pstree
 ```
+<img width="1919" height="745" alt="image" src="https://github.com/user-attachments/assets/4a427dfd-e96b-4348-a8b8-a0f526c9695b" />
 
 Trích đoạn nhánh người dùng đáng chú ý trong kết quả `windows.pstree`:
 
@@ -106,7 +108,7 @@ PID   PPID  ImageFileName    Offset(V)        Threads  SessionId  Wow64  CreateT
 3. `04:27:34 UTC`: **`DumpIt.exe`** (PID `4372`) được chạy để chụp RAM.
 4. `04:27:39 UTC`: Thời điểm `SystemTime` ghi nhận trong memory dump (`16 giây` sau khi `bocchi.exe` khởi chạy).
 
-> **[CHỤP ẢNH #1c-2]:** Cửa sổ PowerShell hiển thị kết quả `vol3 -f .\DESKTOP-EU7F662-20240323-042734.dmp windows.pstree`, thấy rõ dòng `bocchi.exe` (PID `5772`, `CreateTime 2024-03-23 04:27:23.000000 UTC`, `Path C:\Users\hitori1403\Desktop\bocchi.exe`) và `DumpIt.exe` (PID `4372`).
+
 
 ---
 
@@ -118,6 +120,7 @@ Quét danh sách `FILE_OBJECT` trong RAM và lưu ra `filescan_1c.txt` (`5,963` 
 vol3 -f .\DESKTOP-EU7F662-20240323-042734.dmp windows.filescan > .\filescan_1c.txt
 Select-String -Path .\filescan_1c.txt -Pattern "hitori1403\\Desktop"
 ```
+<img width="1114" height="293" alt="image" src="https://github.com/user-attachments/assets/fdf1ebcf-8f39-41a7-9d1b-4356ffb2046b" />
 
 Các file quan trọng trên Desktop của user `hitori1403`:
 
@@ -138,6 +141,7 @@ mkdir .\out_1c -Force
 vol3 -f .\DESKTOP-EU7F662-20240323-042734.dmp -o .\out_1c windows.pslist --pid 5772 --dump
 vol3 -f .\DESKTOP-EU7F662-20240323-042734.dmp -o .\out_1c windows.dumpfiles --virtaddr 0xe60737d9aa80
 ```
+<img width="1458" height="485" alt="image" src="https://github.com/user-attachments/assets/628a36d0-7571-45f6-9aad-eb3ce75a30ac" />
 
 *(Lưu ý: với `windows.filescan`, địa chỉ `0xe60737d9aa80` là **virtual address** của `FILE_OBJECT`, vì vậy dùng `--virtaddr`. Kết quả dump thực tế trong `out_1c\` gồm 2 file:)*
 - `5772.bocchi.exe.0x7ff716190000.dmp` — `53,248` bytes (`0xd000`)
@@ -150,8 +154,8 @@ Kiểm tra nhanh nội dung `flag.txt.dat`: có đúng **`38` bytes đầu khác
 ```
 
 *(Các byte từ offset `38` đến `4095` đều bằng `0x00` do căn trang `DataSectionObject`.)*
+<img width="1324" height="276" alt="image" src="https://github.com/user-attachments/assets/600e5ed0-879e-4472-8341-17857ec503f6" />
 
-> **[CHỤP ẢNH #1c-3]:** Cửa sổ PowerShell hiển thị lệnh `windows.pslist --pid 5772 --dump`, kết quả lọc `filescan_1c.txt` thấy `0xe60737d9aa80 \Users\hitori1403\Desktop\flag.txt`, và danh sách 2 file trong `out_1c\` kèm kích thước (`53248` bytes và `4096` bytes).
 
 ---
 
