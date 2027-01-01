@@ -74,9 +74,6 @@ vol3 -f .\dump.raw -o .\out_1b windows.dumpfiles --physaddr 0x13fc66660
 
 Đọc nội dung 2 tệp `flag.txt.dat` và `flag.txt.txt.dat`, cả hai đều chứa **mảnh thứ 1 của Flag 1**:
 
-```text
-inseclab{w3lcom3_t0
-```
 <img width="1600" height="88" alt="image" src="https://github.com/user-attachments/assets/295cb786-dc55-4c69-bed4-6f6215fff664" />
 
 
@@ -100,17 +97,10 @@ hashcat -m 13000 -a 0 ~/rar5.txt ~/rockyou.txt --force
 
 Chỉ sau **10 giây**, `hashcat` tìm ra mật khẩu tệp nén là **`r0cky0u`**:
 
-```text
-$rar5$16$7a3f367e550900d03550fdaaa0937470$15$6cff83d489ca5fef8c6ae8fc7abd4168$8$2948156db3e079b9:r0cky0u
-Status...........: Cracked
-```
 <img width="1005" height="504" alt="image" src="https://github.com/user-attachments/assets/cb17a529-afe1-44c6-8909-be840b6a016f" />
 
 Giải nén `h4lf-fl4g.rar` bằng mật khẩu `r0cky0u`, mở `h4lf-fl4g.txt` thu được **mảnh thứ 2 của Flag 1**:
 
-```text
-_th3_w0rld_NHK}
-```
 <img width="813" height="249" alt="image" src="https://github.com/user-attachments/assets/721e98c9-2177-4204-afcf-f1db0457dfe9" />
 
 Ghép mảnh 1 và mảnh 2 lại:
@@ -141,16 +131,9 @@ vol3 -f .\dump.raw -o .\out_1b windows.dumpfiles --physaddr 0x13f055210
 
 Phân tích các URL trong `Tabs_13293918175069523.dat` cho thấy người dùng/kẻ xâm nhập đã truy cập các trang liên quan đến `DumpIt`, `WinRAR`, `hidden-tear`, và đặc biệt là một liên kết **Pastebin** bất thường:
 
-```text
-https://pastebin.com/k2HuWZmp
-```
 <img width="1918" height="479" alt="image" src="https://github.com/user-attachments/assets/9a7df2bf-421e-4ddc-b4d4-f7ae624697a7" />
 
 Mở đường dẫn `https://pastebin.com/k2HuWZmp`, nội dung bên trong trỏ tới một tệp Google Drive tên **`empty.txt`**:
-
-```text
-https://drive.google.com/file/d/1TxvMNbxdvHVGnz4Om7YQ1GUbRWjD7wZc/view
-```
 
 <img width="1919" height="1199" alt="image" src="https://github.com/user-attachments/assets/cf7da3af-c93f-47fc-93e1-323f193f7fbe" />
 
